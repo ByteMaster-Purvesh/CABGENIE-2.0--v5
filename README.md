@@ -106,6 +106,30 @@ npm run dev
 
 ---
 
-## 📄 License
 
-ISC License (Backend & Frontend)
+# 🌐 Deployment
+
+| Service       | Platform      |
+| ------------- | ------------- |
+| Frontend      | Vercel        |
+| Backend       | Render        |
+| Database      | MongoDB Atlas |
+| Cache         | Redis Cloud   |
+| Media Storage | ImageKit      |
+
+---
+
+# 👨‍💻 Author
+
+## Purvesh Somwanshi
+
+Full Stack Developer focused on scalable and AI-powered web applications.
+
+🌐 GitHub: [https://github.com/ByteMaster-Purvesh](https://github.com/ByteMaster-Purvesh)
+
+---
+
+<div align="center">
+
+### ⭐ Star the repository if you found it valuable
+

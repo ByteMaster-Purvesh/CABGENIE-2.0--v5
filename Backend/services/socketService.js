@@ -22,10 +22,90 @@ function setupSocketIO(server) {
         maxHttpBufferSize: 1e7, // 10MB max per message
     });
 
+    const jwt = require('jsonwebtoken');
+    const cookie = require('cookie');
+
+    io.use((socket, next) => {
+        try {
+            let token = null;
+            // 1. Try handshake auth
+            if (socket.handshake.auth && socket.handshake.auth.token) {
+                token = socket.handshake.auth.token;
+            } 
+            // 2. Try cookies
+            else if (socket.request.headers.cookie) {
+                const cookies = cookie.parse(socket.request.headers.cookie);
+                token = cookies.token;
+            }
+
+            if (!token) {
+                return next(new Error('Authentication error: Token not found'));
+            }
+
+            const decoded = jwt.verify(token, process.env.JWT_SECRATE);
+            socket.user = decoded; // Attach user payload to socket
+            next();
+        } catch (error) {
+            next(new Error(`Authentication error: ${error.message}`));
+        }
+    });
+
     io.on("connection", (socket) => {
-        // 🚨 SOCKET INSTANCE LOG — if you see this more than once without refreshing,
-        // the socket lifecycle (useEffect deps) is broken and causing reconnect loops.
-        console.log(`✅ NEW SOCKET CONNECTED: ${socket.id} | Total: ${io.engine.clientsCount}`);
+        // 🚨 SOCKET INSTANCE LOG
+        console.log(`✅ NEW SOCKET CONNECTED: ${socket.id} | User: ${socket.user.id || socket.user.username} | Role: ${socket.user.role} | Total: ${io.engine.clientsCount}`);
+
+        // ─── Driver Live Tracking ──────────────────────────────────────────
+        socket.on('driver-location-update', async (data) => {
+            if (socket.user.role !== 'driver') return; // Only drivers can update location
+
+            const { lat, lng, providerId, driverId } = data;
+            if (!lat || !lng) return;
+
+            try {
+                // 1. Update Redis (TTL 5 mins to auto-expire stale locations)
+                const redisKey = `driver_loc:${driverId}`;
+                const { getRedisClient, updateDriverLocation } = require('./redisService');
+                const redis = getRedisClient();
+                if (redis) {
+                    await redis.set(redisKey, JSON.stringify({
+                        lat, lng, providerId, updated: Date.now()
+                    }), { EX: 300 });
+                    // Also update the GEO index
+                    await updateDriverLocation(driverId, lat, lng);
+                }
+
+                // 2. Broadcast to all passengers watching this trip
+                // Use a standard tripId format, or broadcast to the driver's own tracking room
+                io.to(`trip_${driverId}`).emit('tripUpdate', {
+                    lat, lng, driverId, updated: Date.now()
+                });
+
+                // 3. Update MongoDB LiveLocation
+                try {
+                    const LiveLocation = require('../model/live_location.model');
+                    await LiveLocation.findOneAndUpdate(
+                        { driverId },
+                        { 
+                            providerId, 
+                            location: { type: 'Point', coordinates: [lng, lat] },
+                            lastUpdated: new Date()
+                        },
+                        { upsert: true, new: true }
+                    );
+                } catch(mongoErr) {
+                    console.warn(`[MongoDB Warning] Could not update LiveLocation for driverId ${driverId}:`, mongoErr.message);
+                }
+
+            } catch (err) {
+                console.error(`Error updating driver location for ${driverId}:`, err.message);
+            }
+        });
+
+        // Passenger subscribes to a specific driver's trip location
+        socket.on('join-trip', (tripId) => {
+            console.log(`📡 User ${socket.id} joined trip tracking room: ${tripId}`);
+            socket.join(`trip_${tripId}`);
+        });
 
         let agentConnection = null;
 

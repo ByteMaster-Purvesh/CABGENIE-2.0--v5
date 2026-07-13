@@ -113,4 +113,20 @@ const completeBooking = async (req, res) => {
     }
 };
 
-module.exports = { createBooking, acceptBooking, completeBooking };
+// Get user bookings
+const getUserBookings = async (req, res) => {
+    try {
+        const { passengerId } = req.params;
+        if (!passengerId) {
+            return res.status(400).json({ message: "Passenger ID is required" });
+        }
+        
+        const bookings = await Booking.find({ passengerId }).sort({ createdAt: -1 });
+        res.status(200).json({ message: "Bookings fetched successfully", bookings });
+    } catch (error) {
+        console.error("Error fetching user bookings:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+module.exports = { createBooking, acceptBooking, completeBooking, getUserBookings };

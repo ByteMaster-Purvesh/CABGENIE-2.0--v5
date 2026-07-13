@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { User, Mail, Phone, MapPin, Edit2, Save, X } from 'lucide-react';
+import axios from 'axios';
 
 interface ProfileData {
   firstName: string;
@@ -65,14 +66,17 @@ const Profile: React.FC = () => {
     if (!user) return;
 
     try {
-      updateUser({
-        profile: {
-          firstName: profileData.firstName || user.profile.firstName,
-          lastName: profileData.lastName || user.profile.lastName,
-          phone: profileData.phone,
-          ...(profileData.address ? { address: profileData.address } : {})
-        }
+      const response = await axios.put(`${import.meta.env.VITE_API_URL || '/api'}/users/profile`, {
+        firstName: profileData.firstName,
+        lastName: profileData.lastName,
+        phone: profileData.phone,
+        address: profileData.address
+      }, {
+        withCredentials: true
       });
+
+      const data = response.data;
+      updateUser(data.user);
       setSuccess('Profile updated successfully!');
       setIsEditing(false);
     } catch {

@@ -114,13 +114,14 @@ export interface VehicleType {
 }
 
 export const vehicleTypes: VehicleType[] = [
-  { id: 'bike', name: 'Bike', description: 'Affordable, bike rides', capacity: 1, ratePerKm: 4, baseCharge: 20, icon: '🏍️', imageUrl: '/vehicles/bike.png', features: ['Helmet'] },
-  { id: 'auto', name: 'Auto', description: 'Quick auto rides', capacity: 3, ratePerKm: 6, baseCharge: 30, icon: '🛺', imageUrl: '/vehicles/auto.png', features: ['Open air'] },
-  { id: 'mini', name: 'Mini', description: 'Compact & affordable', capacity: 3, ratePerKm: 8, baseCharge: 50, icon: '🚗', imageUrl: '/vehicles/mini.png', features: ['AC', 'GPS'] },
-  { id: 'sedan', name: 'Sedan', description: 'Comfortable ride', capacity: 4, ratePerKm: 12, baseCharge: 80, icon: '🚙', imageUrl: '/vehicles/sedan.png', features: ['AC', 'GPS', 'Music'] },
-  { id: 'suv', name: 'SUV', description: 'Spacious & powerful', capacity: 6, ratePerKm: 16, baseCharge: 120, icon: '🚘', imageUrl: '/vehicles/suv.png', features: ['AC', 'GPS', 'Music', 'Extra Luggage'] },
-  { id: 'premium', name: 'Premium', description: 'Luxury experience', capacity: 4, ratePerKm: 22, baseCharge: 200, icon: '✨', imageUrl: '/vehicles/premium.png', features: ['AC', 'GPS', 'Music', 'WiFi', 'Water', 'Leather Seats'] },
-  { id: 'tempo', name: 'Tempo Traveller', description: 'For groups', capacity: 12, ratePerKm: 20, baseCharge: 300, icon: '🚐', imageUrl: '/vehicles/tempo.png', features: ['AC', 'GPS', 'Music', 'Pushback Seats'] },
+  { id: 'bike', name: 'Bike', description: 'Affordable, bike rides', capacity: 1, ratePerKm: 4, baseCharge: 20, icon: '🏍️', imageUrl: '/vehicle_details/bike.png', features: ['Helmet'] },
+  { id: 'auto', name: 'Auto', description: 'Quick auto rides', capacity: 3, ratePerKm: 6, baseCharge: 30, icon: '🛺', imageUrl: '/vehicle_details/auto.png', features: ['Open air'] },
+  { id: 'mini', name: 'Mini', description: 'Compact & affordable', capacity: 3, ratePerKm: 8, baseCharge: 50, icon: '🚗', imageUrl: '/vehicle_details/mini.png', features: ['AC', 'GPS'] },
+  { id: 'sedan', name: 'Sedan', description: 'Comfortable ride', capacity: 4, ratePerKm: 12, baseCharge: 80, icon: '🚙', imageUrl: '/vehicle_details/sedan.png', features: ['AC', 'GPS', 'Music'] },
+  { id: 'suv', name: 'SUV', description: 'Spacious & powerful', capacity: 6, ratePerKm: 16, baseCharge: 120, icon: '🚘', imageUrl: '/vehicle_details/suv.png', features: ['AC', 'GPS', 'Music', 'Extra Luggage'] },
+  { id: 'premium', name: 'Premium', description: 'Luxury experience', capacity: 4, ratePerKm: 22, baseCharge: 200, icon: '✨', imageUrl: '/vehicle_details/premium.png', features: ['AC', 'GPS', 'Music', 'WiFi', 'Water', 'Leather Seats'] },
+  { id: 'tempo', name: 'Tempo Traveller', description: 'For groups', capacity: 12, ratePerKm: 20, baseCharge: 300, icon: '🚐', imageUrl: '/vehicle_details/tempo.png', features: ['AC', 'GPS', 'Music', 'Pushback Seats'] },
+  { id: 'mini_bus', name: 'Mini Bus', description: 'For large groups', capacity: 20, ratePerKm: 30, baseCharge: 500, icon: '🚌', imageUrl: '/vehicle_details/minibus.png', features: ['AC', 'GPS', 'Music'] },
 ];
 
 export function calculateFare(distanceKm: number, vehicleType: VehicleType): { baseFare: number; distanceFare: number; taxes: number; totalFare: number } {

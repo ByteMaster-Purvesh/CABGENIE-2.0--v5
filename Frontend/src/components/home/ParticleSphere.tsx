@@ -47,7 +47,7 @@ const ParticleSphere: React.FC<ParticleSphereProps> = ({ isSpeaking, isMicActive
     let height = canvas.height = 400;
     
     const particles: any[] = [];
-    const particleCount = 1000;
+    const particleCount = 1500;
     const sphereRadius = 120;
 
     // Golden ratio for uniform distribution on sphere
@@ -70,6 +70,8 @@ const ParticleSphere: React.FC<ParticleSphereProps> = ({ isSpeaking, isMicActive
         originalZ: z * sphereRadius,
         speed: Math.random() * 0.02 + 0.01,
         angle: Math.random() * Math.PI * 2,
+        randomSize: Math.pow(Math.random(), 4) * 5.0 + 0.5,
+        randomAlphaMultiplier: Math.pow(Math.random(), 2) * 0.9 + 0.1,
       });
     }
 
@@ -100,9 +102,9 @@ const ParticleSphere: React.FC<ParticleSphereProps> = ({ isSpeaking, isMicActive
       let targetWave = currentlySpeaking ? 1 : currentVoiceIntensity;
       waveIntensity += (targetWave - waveIntensity) * 0.15;
 
-      // Always rotate slowly
-      angleY += 0.004 + (0.002 * waveIntensity);
-      angleX += 0.002 + (0.001 * waveIntensity);
+      // Rotate on one side direction normally, stop rotating when moving wavily
+      angleY += 0.006 * Math.max(0, 1 - waveIntensity);
+      // angleX is kept at 0.4 (from initialization) to maintain the tilt, but doesn't continuously rotate
 
       const cx = width / 2;
       const cy = height / 2;
@@ -150,18 +152,24 @@ const ParticleSphere: React.FC<ParticleSphereProps> = ({ isSpeaking, isMicActive
         let px = cx + x1 * scale;
         let py = cy + y2 * scale;
 
-        // Alpha based on depth and color intensity
+        // Alpha based on depth, color intensity, and per-particle randomness
         let baseAlpha = Math.max(0.1, Math.min(0.9, (z2 + sphereRadius) / (sphereRadius * 2)));
-        let alpha = baseAlpha * (0.3 + 0.7 * colorIntensity);
-        let size = Math.max(0.5, scale * (1.2 + 0.6 * waveIntensity));
+        let size = Math.max(0.3, scale * (p.randomSize + 0.6 * waveIntensity));
 
         // Dim gray when muted, bright cyan (or yellow) when unmuted
-        const baseR = 100, baseG = 100, baseB = 100;
-        const targetR = 255, targetG = 184, targetB = 0; // Golden/Primary
+        const isLight = themeRef.current === 'light';
+        const baseR = isLight ? 40 : 100;
+        const baseG = isLight ? 40 : 100;
+        const baseB = isLight ? 40 : 100;
+        const targetR = 0, targetG = isLight ? 160 : 210, targetB = isLight ? 200 : 255; // Cyan
 
         const r = Math.round(baseR + (targetR - baseR) * colorIntensity);
         const g = Math.round(baseG + (targetG - baseG) * colorIntensity);
         const b = Math.round(baseB + (targetB - baseB) * colorIntensity);
+
+        // Boost base opacity in light mode for better visibility
+        let alphaMultiplier = isLight ? 1.5 : 2.5; // Boost alpha significantly for a sharper look
+        let alpha = Math.min(1.0, baseAlpha * ( (isLight ? 0.8 : 0.6) + (isLight ? 0.4 : 0.8) * colorIntensity) * p.randomAlphaMultiplier * alphaMultiplier);
 
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
         

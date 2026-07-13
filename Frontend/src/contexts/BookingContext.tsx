@@ -68,7 +68,7 @@ interface BookingContextType {
 
 const BookingContext = createContext<BookingContextType | undefined>(undefined);
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export const useBooking = () => {
   const context = useContext(BookingContext);
@@ -87,46 +87,33 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const searchCabs = async (pickup: Location, destination: Location, vehicleType?: string) => {
     setIsSearching(true);
     try {
-      const response = await axios.post(`${API_BASE_URL}/cabs/search`, {
-        pickupLocation: pickup,
-        destination,
-        vehicleType: vehicleType || 'sedan',
-        maxFare: 1000,
-        passengerCount: 1,
-        aiAgent: true
+      const response = await axios.get(`${API_BASE_URL}/cabs/search`, {
+        params: {
+          lat: pickup.coordinates.lat,
+          lng: pickup.coordinates.lng,
+          destLat: destination.coordinates.lat,
+          destLng: destination.coordinates.lng,
+          vehicleType: vehicleType || 'any'
+        }
       });
-      setSearchResults(response.data.cabs || []);
+      
+      const mappedResults = (response.data.results || []).map((r: any) => ({
+          name: r.provider,
+          providerId: r.id,
+          vehicleType: r.vehicleType,
+          fare: { baseFare: 0, distanceFare: 0, timeFare: 0, totalFare: r.fare },
+          eta: r.eta,
+          rating: r.providerRating || 4.5,
+          safety: { driverVerification: true, vehicleCondition: 4.5, safetyFeatures: [] },
+          distance: r.distance,
+          status: 'available',
+          driverName: 'Driver',
+          driverPhone: '1234567890'
+      }));
+      setSearchResults(mappedResults);
     } catch (error) {
       console.error('Error searching cabs:', error);
-      setSearchResults([
-        {
-          name: 'Uber',
-          providerId: 'uber_123',
-          vehicleType: 'sedan',
-          fare: { baseFare: 50, distanceFare: 150, timeFare: 30, totalFare: 230 },
-          eta: 15,
-          rating: 4.5,
-          safety: { driverVerification: true, vehicleCondition: 4.5, safetyFeatures: ['GPS', 'Emergency Button'] }
-        },
-        {
-          name: 'Ola',
-          providerId: 'ola_456',
-          vehicleType: 'sedan',
-          fare: { baseFare: 45, distanceFare: 140, timeFare: 25, totalFare: 210 },
-          eta: 12,
-          rating: 4.3,
-          safety: { driverVerification: true, vehicleCondition: 4.2, safetyFeatures: ['GPS'] }
-        },
-        {
-          name: 'CABGENIE',
-          providerId: 'cabgenie_789',
-          vehicleType: 'sedan',
-          fare: { baseFare: 40, distanceFare: 130, timeFare: 20, totalFare: 190 },
-          eta: 10,
-          rating: 4.7,
-          safety: { driverVerification: true, vehicleCondition: 4.8, safetyFeatures: ['GPS', 'Emergency Button', 'Live Tracking'] }
-        }
-      ]);
+      setSearchResults([]);
     } finally {
       setIsSearching(false);
     }

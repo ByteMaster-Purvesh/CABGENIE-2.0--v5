@@ -27,6 +27,38 @@ const bookingSchema = new mongoose.Schema({
     fare: {
         type: Number,
         default: 0
+    },
+    // V2 Fields
+    rideOfferId: {
+        type: String, // String because it's sourced from Redis cache
+        default: null
+    },
+    routeId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Route',
+        default: null
+    },
+    vehicleId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Vehicle',
+        default: null
+    },
+    providerId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Provider',
+        default: null
+    },
+    v2DriverId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Driver',
+        default: null
+    },
+    snapshot: {
+        fare: Number,
+        eta: Number,
+        driverName: String,
+        vehicleDetails: String,
+        providerName: String
     }
 }, { timestamps: true })
 

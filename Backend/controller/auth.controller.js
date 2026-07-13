@@ -87,13 +87,15 @@ const authSingin = async (req, res) => {
             email: email,
             role: singinUser.role,
             profile: {
-                firstName: username,
-                lastName: '',
-                phone: singinUser.phoneNumber || ''
+                firstName: singinUser.username.split(' ')[0] || '',
+                lastName: singinUser.username.split(' ').slice(1).join(' ') || '',
+                phone: singinUser.phoneNumber || '',
+                address: singinUser.address || ''
             },
-            wallet: {
+            wallet: singinUser.wallet || {
                 balance: 0
-            }
+            },
+            savedPlaces: singinUser.savedPlaces
         }
     })
 }
@@ -141,13 +143,15 @@ const authLogin = async (req, res) => {
             email: user.email,
             role: user.role,
             profile: {
-                firstName: user.username,
-                lastName: '',
-                phone: user.phoneNumber || ''
+                firstName: user.username.split(' ')[0] || '',
+                lastName: user.username.split(' ').slice(1).join(' ') || '',
+                phone: user.phoneNumber || '',
+                address: user.address || ''
             },
-            wallet: {
+            wallet: user.wallet || {
                 balance: 0
-            }
+            },
+            savedPlaces: user.savedPlaces
         }
     })
 }
@@ -232,13 +236,15 @@ const authGoogle = async (req, res) => {
                 email: user.email,
                 role: user.role === 'driver' ? 'provider' : user.role, // Map back to frontend standard
                 profile: {
-                    firstName: user.username,
-                    lastName: '',
-                    phone: user.phoneNumber || ''
+                    firstName: user.username.split(' ')[0] || '',
+                    lastName: user.username.split(' ').slice(1).join(' ') || '',
+                    phone: user.phoneNumber || '',
+                    address: user.address || ''
                 },
-                wallet: {
+                wallet: user.wallet || {
                     balance: 0
-                }
+                },
+                savedPlaces: user.savedPlaces
             }
         })
     } catch (error) {

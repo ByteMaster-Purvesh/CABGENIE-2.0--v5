@@ -248,6 +248,7 @@ const parseUserQuery = async (req, res) => {
             userId,
             firstName,
             coords,
+            speakingStyle = 'Professional',
             gender = null,      // Optional: passenger gender for safety rules
         } = req.body;
 
@@ -304,6 +305,7 @@ const parseUserQuery = async (req, res) => {
             isRainy,
             womenSafety,
             isNightTime,
+            speakingStyle,
         });
 
         // ── Build conversation history for Gemini context window ──────────────
@@ -326,7 +328,8 @@ const parseUserQuery = async (req, res) => {
             parts: [{
                 text: [
                     `[Context: Weather="${weatherInfo}", User="${userName}", Language="${language}",`,
-                    ` Mode="${conversationMode}", Night="${isNightTime}", SafetyMode="${womenSafety.active}"]`,
+                    ` Mode="${conversationMode}", Night="${isNightTime}", SafetyMode="${womenSafety.active}",`,
+                    ` UserCoords="${coords ? `${coords.lat}, ${coords.lng}` : 'Unknown'}", SpeakingStyle="${speakingStyle}"]`,
                     `\nPassenger says: "${query}"`,
                 ].join(''),
             }],
@@ -398,6 +401,7 @@ const parseUserQuery = async (req, res) => {
             pickup:               req.body.query?.match(/from\s+([A-Za-z\s]+)/i)?.[1]?.trim() || '',
             drop:                 req.body.query?.match(/(?:to|for)\s+([A-Za-z\s]+)/i)?.[1]?.trim() || '',
             passengers:           1,
+            luggage:              0,
             vehicleType:          'sedan',
             preference:           'any',
             detectedLanguage:     'en',

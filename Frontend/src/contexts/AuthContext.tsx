@@ -15,6 +15,12 @@ interface User {
   wallet: {
     balance: number;
   };
+  savedPlaces?: {
+    home?: string;
+    work?: string;
+    favorite?: string;
+    [key: string]: string | undefined;
+  };
 }
 
 interface AuthContextType {

@@ -1,4 +1,4 @@
-const followModel = require('../model/follow.model.js')
+// const followModel = require('../model/follow.model.js')
 const userModel = require('../model/user.model.js')
 
 const userDetails = async (req, res) => {
@@ -123,4 +123,70 @@ const userUnfollow = async (req, res) => {
 }
 
 
-module.exports = { userDetails,  userFollow, userUnfollow }
+const updateSavedPlaces = async (req, res) => {
+    const userId = req.user.id;
+    const { placeType, address } = req.body; // placeType can be 'home', 'work', or 'favorite'
+
+    if (!['home', 'work', 'favorite'].includes(placeType)) {
+        return res.status(400).json({ message: "Invalid place type" });
+    }
+
+    try {
+        const updateField = {};
+        updateField[`savedPlaces.${placeType}`] = address;
+
+        const updatedUser = await userModel.findByIdAndUpdate(
+            userId,
+            { $set: updateField },
+            { new: true }
+        );
+
+        res.status(200).json({
+            message: "Saved place updated successfully",
+            savedPlaces: updatedUser.savedPlaces
+        });
+    } catch (error) {
+        res.status(500).json({ message: "Failed to update saved place", error: error.message });
+    }
+};
+
+const updateProfile = async (req, res) => {
+    const userId = req.user.id;
+    const { firstName, lastName, phone, address } = req.body;
+
+    try {
+        const updateField = {};
+        if (firstName !== undefined || lastName !== undefined) {
+            updateField.username = `${firstName || ''} ${lastName || ''}`.trim();
+        }
+        if (phone !== undefined) updateField.phoneNumber = phone;
+        if (address !== undefined) updateField.address = address;
+
+        const updatedUser = await userModel.findByIdAndUpdate(
+            userId,
+            { $set: updateField },
+            { new: true }
+        );
+
+        res.status(200).json({
+            message: "Profile updated successfully",
+            user: {
+                id: updatedUser._id,
+                email: updatedUser.email,
+                role: updatedUser.role,
+                profile: {
+                    firstName: updatedUser.username.split(' ')[0] || '',
+                    lastName: updatedUser.username.split(' ').slice(1).join(' ') || '',
+                    phone: updatedUser.phoneNumber || '',
+                    address: updatedUser.address || ''
+                },
+                wallet: updatedUser.wallet,
+                savedPlaces: updatedUser.savedPlaces
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ message: "Failed to update profile", error: error.message });
+    }
+};
+
+module.exports = { userDetails,  userFollow, userUnfollow, updateSavedPlaces, updateProfile }

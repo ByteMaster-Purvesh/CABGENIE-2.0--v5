@@ -109,13 +109,13 @@ const AIParticleSphere: React.FC<ParticleSphereProps> = ({ isSpeaking, isMicActi
         colorIntensity += (0 - colorIntensity) * 0.1;
       }
 
-      // Wave intensity: responds to AI speaking OR human voice intensity
-      let targetWave = currentlySpeaking ? 1 : currentVoiceIntensity;
+      // Wave intensity: responds ONLY to human voice intensity as requested
+      let targetWave = currentVoiceIntensity;
       waveIntensity += (targetWave - waveIntensity) * 0.15;
 
-      // Always rotate slowly
-      angleY += 0.004 + (0.002 * waveIntensity);
-      angleX += 0.002 + (0.001 * waveIntensity);
+      // Rotate one directionally when mic is off or quiet. Add chaotic rotation when waving.
+      angleY += 0.004 + (0.01 * waveIntensity);
+      angleX += (0.002 * waveIntensity);
 
       const cx = width / 2;
       const cy = height / 2;
@@ -168,18 +168,24 @@ const AIParticleSphere: React.FC<ParticleSphereProps> = ({ isSpeaking, isMicActi
         let px = cx + x1 * scale;
         let py = cy + y2 * scale;
 
-        // Alpha based on depth and color intensity
-        let baseAlpha = Math.max(0.1, Math.min(0.9, (z2 + sphereRadius) / (sphereRadius * 2)));
-        let alpha = baseAlpha * (0.3 + 0.7 * colorIntensity);
-        let size = Math.max(0.5, scale * (1.2 + 0.6 * waveIntensity));
-
         // Dim gray when muted, bright cyan (or yellow) when unmuted
-        const baseR = 100, baseG = 100, baseB = 100;
+        const isLight = themeRef.current === 'light';
+        const baseR = isLight ? 40 : 100;
+        const baseG = isLight ? 40 : 100;
+        const baseB = isLight ? 40 : 100;
         const targetR = 255, targetG = 184, targetB = 0; // Golden/Primary
 
         const r = Math.round(baseR + (targetR - baseR) * colorIntensity);
         const g = Math.round(baseG + (targetG - baseG) * colorIntensity);
         const b = Math.round(baseB + (targetB - baseB) * colorIntensity);
+
+        // Alpha based on depth and color intensity
+        let baseAlpha = Math.max(0.1, Math.min(0.9, (z2 + sphereRadius) / (sphereRadius * 2)));
+        let alphaMultiplier = isLight ? 1.5 : 1.0; // Boost alpha in light mode for visibility
+        let alpha = Math.min(1.0, baseAlpha * (0.3 + 0.7 * colorIntensity) * alphaMultiplier);
+        
+        // Dynamically adjust particle size based on voice intensity
+        let size = Math.max(0.5, scale * (1.2 + 2.0 * waveIntensity));
 
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
         

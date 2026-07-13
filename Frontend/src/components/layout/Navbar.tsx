@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAppMode } from '../../contexts/AppModeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { Menu, X, User, LogOut, MapPin, Car, ChevronDown, Sparkles, Shield } from 'lucide-react';
+import { Menu, X, User, LogOut, MapPin, Car, ChevronDown, Sparkles, Shield, Copy, Check, Mail, MessageSquare, Send } from 'lucide-react';
 
 const isSafetyHours = () => {
   const hour = new Date().getHours();
@@ -20,13 +20,38 @@ const Navbar: React.FC = () => {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isSafetyMenuOpen, setIsSafetyMenuOpen] = useState(false);
   const [isSafetyActive, setIsSafetyActive] = useState(isSafetyHours());
+  const [isLocationShareOpen, setIsLocationShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [userCoords, setUserCoords] = useState<{lat: number, lng: number} | null>(null);
+
+  useEffect(() => {
+    if (isLocationShareOpen && 'geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        },
+        (err) => console.error("Error getting location", err),
+        { enableHighAccuracy: true }
+      );
+    }
+  }, [isLocationShareOpen]);
+
+  const shareLink = userCoords 
+    ? `https://cabgenie.com/track/live?lat=${userCoords.lat}&lng=${userCoords.lng}&userId=${user?.id || 'guest'}`
+    : `https://cabgenie.com/track/live?userId=${user?.id || 'guest'}`;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(shareLink);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const handleLogout = () => {
     logout();
@@ -118,28 +143,86 @@ const Navbar: React.FC = () => {
               >
                 <Shield className="h-4 w-4" />
                 <span>Safety Hub</span>
-                {isSafetyActive && <span className="h-1.5 w-1.5 bg-emerald rounded-full ml-0.5 animate-pulse" />}
+                {isSafetyActive && <span className="h-1.5 w-1.5 bg-primary rounded-full ml-0.5 animate-pulse" />}
               </button>
 
               {isSafetyMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-card rounded-xl shadow-2xl border border-border py-2 overflow-hidden z-50">
-                  <div className="px-4 py-3 border-b border-border">
+                <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-card rounded-xl shadow-2xl border border-border py-2 overflow-hidden z-50">
+                  <div className="px-5 py-3 border-b border-border">
                     <p className="text-sm font-semibold text-card-foreground">Safety Controls</p>
                   </div>
-                  <div className="px-4 py-4 space-y-4">
-                    <div className="flex items-center justify-between">
+                  <div className="px-5 py-4 space-y-5">
+                    <div className="flex items-center justify-between mb-2">
                       <span className="text-sm text-foreground font-medium">Women's Safety</span>
                       <button 
                         onClick={() => setIsSafetyActive(!isSafetyActive)}
-                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${isSafetyActive ? 'bg-emerald' : 'bg-muted-foreground/30'}`}
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${isSafetyActive ? 'bg-primary' : 'bg-muted-foreground/30'}`}
                       >
                         <span className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${isSafetyActive ? 'translate-x-5' : 'translate-x-1'}`} />
                       </button>
                     </div>
-                    <button className="w-full flex items-center justify-center gap-2 py-2 bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg text-sm font-semibold transition-colors">
-                      <MapPin className="h-4 w-4" />
-                      Track Me (Share Location)
-                    </button>
+                    <p className="text-[11px] text-muted-foreground mb-4 leading-relaxed">
+                      Enable specialized monitoring and instantly share your live trip status with trusted contacts for enhanced security during your ride.
+                    </p>
+                    <div>
+                      <button 
+                        onClick={() => setIsLocationShareOpen(!isLocationShareOpen)}
+                        className="w-full flex items-center justify-center gap-2 py-2.5 bg-gradient-to-r from-red-500/5 to-rose-500/5 hover:from-red-500/10 hover:to-rose-500/10 border border-red-500/20 rounded-lg text-sm font-semibold text-foreground transition-all duration-300"
+                      >
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/a/aa/Google_Maps_icon_%282020%29.svg" alt="Google Maps" className="w-5 h-5 object-contain drop-shadow-sm" />
+                        <span>Track Me <span className="text-muted-foreground font-normal">(Share Location)</span></span>
+                      </button>
+
+                      {isLocationShareOpen && (
+                        <div className="mt-3 p-4 bg-muted/20 border border-border rounded-xl space-y-5 animate-in fade-in slide-in-from-top-2 duration-200">
+                          <div className="space-y-2.5">
+                            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Share Link</span>
+                            <div className="flex items-center gap-2">
+                              <div className="flex-1 bg-background px-3 py-2 rounded-md text-xs text-muted-foreground truncate border border-border shadow-sm">
+                                {shareLink}
+                              </div>
+                              <button 
+                                onClick={handleCopyLink}
+                                className="p-2 bg-primary/10 text-primary hover:bg-primary/20 rounded-md transition-colors flex-shrink-0"
+                                title="Copy Link"
+                              >
+                                {copied ? <Check className="h-4 w-4 text-emerald" /> : <Copy className="h-4 w-4" />}
+                              </button>
+                            </div>
+                          </div>
+                          
+                          <div className="space-y-3">
+                            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Share Via App</span>
+                            <div className="grid grid-cols-4 gap-2">
+                              <a href={`mailto:?subject=Track my CABGENIE ride&body=Track my ride here: ${shareLink}`} className="flex flex-col items-center gap-2 p-2 hover:bg-muted rounded-lg transition-colors group">
+                                <div className="w-10 h-10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                  <img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Gmail_icon_%282020%29.svg" alt="Gmail" className="w-8 h-8 object-contain" />
+                                </div>
+                                <span className="text-[10px] sm:text-xs font-medium text-foreground">Gmail</span>
+                              </a>
+                              <a href={`https://wa.me/?text=Track%20my%20CABGENIE%20ride:%20${encodeURIComponent(shareLink)}`} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-2 p-2 hover:bg-muted rounded-lg transition-colors group">
+                                <div className="w-10 h-10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                  <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" className="w-8 h-8 object-contain" />
+                                </div>
+                                <span className="text-[10px] sm:text-xs font-medium text-foreground">WhatsApp</span>
+                              </a>
+                              <a href={`https://t.me/share/url?url=${encodeURIComponent(shareLink)}&text=Track%20my%20CABGENIE%20ride`} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-2 p-2 hover:bg-muted rounded-lg transition-colors group">
+                                <div className="w-10 h-10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                  <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram" className="w-8 h-8 object-contain" />
+                                </div>
+                                <span className="text-[10px] sm:text-xs font-medium text-foreground">Telegram</span>
+                              </a>
+                              <a href={`sms:?&body=Track%20my%20CABGENIE%20ride:%20${encodeURIComponent(shareLink)}`} className="flex flex-col items-center gap-2 p-2 hover:bg-muted rounded-lg transition-colors group">
+                                <div className="w-10 h-10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                  <img src="https://raw.githubusercontent.com/walkxcode/dashboard-icons/main/svg/google-messages.svg" alt="Message" className="w-8 h-8 object-contain" />
+                                </div>
+                                <span className="text-[10px] sm:text-xs font-medium text-foreground">Message</span>
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
@@ -176,7 +259,7 @@ const Navbar: React.FC = () => {
                       <User className="h-4 w-4 text-primary" /> Profile
                     </Link>
                     <div className="border-t border-border mt-1 pt-1">
-                      <button onClick={handleLogout} className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors">
+                      <button onClick={handleLogout} className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-primary hover:bg-primary/10 transition-colors">
                         <LogOut className="h-4 w-4" /> Log out
                       </button>
                     </div>
@@ -226,7 +309,7 @@ const Navbar: React.FC = () => {
               <>
                 <Link to="/dashboard" className="block px-4 py-3 rounded-xl text-foreground hover:bg-muted font-medium" onClick={() => setIsMenuOpen(false)}>Dashboard</Link>
                 <Link to="/profile" className="block px-4 py-3 rounded-xl text-foreground hover:bg-muted font-medium" onClick={() => setIsMenuOpen(false)}>Profile</Link>
-                <button onClick={() => { handleLogout(); setIsMenuOpen(false); }} className="block w-full text-left px-4 py-3 rounded-xl text-destructive hover:bg-destructive/10 font-medium">Logout</button>
+                <button onClick={() => { handleLogout(); setIsMenuOpen(false); }} className="block w-full text-left px-4 py-3 rounded-xl text-primary hover:bg-primary/10 font-medium">Logout</button>
               </>
             ) : (
               <div className="pt-2 space-y-2">

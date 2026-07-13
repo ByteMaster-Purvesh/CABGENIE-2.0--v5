@@ -314,6 +314,7 @@ async function getRouteCache(hash) {
 
 module.exports = { 
     connectRedis, 
+    getRedisClient: () => redisClient,
     // Cab GEO
     updateDriverLocation, removeDriverLocation, getNearbyCabs,
     // Live Trips

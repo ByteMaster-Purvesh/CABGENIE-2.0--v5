@@ -6,6 +6,7 @@ import { popularRoutes, getCategoryLabel, destinations } from '../../data/routes
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAppMode } from '../../contexts/AppModeContext';
 import ParticleSphere from './ParticleSphere';
+import { ttsService } from '../../services/ttsService';
 
 const TraditionalHome: React.FC = () => {
   const [pickupLocation, setPickupLocation] = useState('');
@@ -145,32 +146,22 @@ const TraditionalHome: React.FC = () => {
   const handleSphereHover = () => {
     setIsSphereHovered(true);
     
-    if (window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-      
-      const scripts = [
-        "Experience our new voice-based AI Agent. I can search, sort, and recommend the best travel options based on your expectations. I also handle automated bookings and seamless payments through our built-in wallet and U P I, fully secured by biometric authentication.",
-        "Welcome to AI Mode. Simply use your voice to find, sort, and book rides that match your exact needs. Enjoy fast payment automation via our built-in wallet and U P I, featuring secure biometric login.",
-        "Let your voice do the work! Our AI Agentic feature provides smart recommendations and instant bookings. Checkout is a breeze with automated U P I and wallet payments, protected by a secure biometric scanner.",
-        "Say hello to your new AI Travel Assistant. Speak naturally to search and sort rides. Complete your bookings seamlessly using our automated U P I payment system, secured by advanced biometrics."
-      ];
-      
-      const randomScript = scripts[Math.floor(Math.random() * scripts.length)];
-      const utterance = new SpeechSynthesisUtterance(randomScript);
-      
-      const voices = window.speechSynthesis.getVoices();
-      const femaleVoice = voices.find(v => v.name.includes('Female') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Zira')) || voices[0];
-      if (femaleVoice) utterance.voice = femaleVoice;
-      
-      window.speechSynthesis.speak(utterance);
-    }
+    ttsService.cancel();
+    
+    const scripts = [
+      "Experience our new voice-based AI Agent. I can search, sort, and recommend the best travel options based on your expectations. I also handle automated bookings and seamless payments through our built-in wallet and U P I, fully secured by biometric authentication.",
+      "Welcome to AI Mode. Simply use your voice to find, sort, and book rides that match your exact needs. Enjoy fast payment automation via our built-in wallet and U P I, featuring secure biometric login.",
+      "Let your voice do the work! Our AI Agentic feature provides smart recommendations and instant bookings. Checkout is a breeze with automated U P I and wallet payments, protected by a secure biometric scanner.",
+      "Say hello to your new AI Travel Assistant. Speak naturally to search and sort rides. Complete your bookings seamlessly using our automated U P I payment system, secured by advanced biometrics."
+    ];
+    
+    const randomScript = scripts[Math.floor(Math.random() * scripts.length)];
+    ttsService.speak(randomScript, 'en');
   };
 
   const handleSphereLeave = () => {
     setIsSphereHovered(false);
-    if (window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
+    ttsService.cancel();
   };
 
   const features = [
@@ -442,6 +433,8 @@ const TraditionalHome: React.FC = () => {
         </div>
       </div>
 
+      {/* New 3D Robot Scrolling Section */}
+
       {/* AI Mode Banner Section */}
       <div className="py-20 bg-muted dark:bg-[#050505] relative overflow-hidden border-y border-border dark:border-white/5">
         {/* Ambient glows for the full section */}
@@ -487,20 +480,20 @@ const TraditionalHome: React.FC = () => {
               <button 
                 onClick={() => {
                   toggleMode();
-                  if (window.speechSynthesis) window.speechSynthesis.cancel();
+                  ttsService.cancel();
                 }}
                 onMouseEnter={handleSphereHover}
                 onMouseLeave={handleSphereLeave}
                 className="relative w-full h-full hover:scale-105 transition-transform duration-500 cursor-pointer group flex items-center justify-center"
               >
-                {/* The Rotating Particle Sphere */}
-                <div className="absolute inset-0 pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity duration-300">
-                  <ParticleSphere isSpeaking={false} isHovered={isSphereHovered} />
+                {/* Center Mic Icon (Placed behind the sphere) */}
+                <div className="absolute inset-0 flex items-center justify-center z-0 transition-all duration-500 group-hover:opacity-0 group-hover:scale-75 group-hover:blur-sm">
+                   <Mic className="h-12 w-12 text-primary drop-shadow-[0_0_10px_rgba(255,165,0,0.3)]" />
                 </div>
-                
-                {/* Center Mic Icon */}
-                <div className="relative w-28 h-28 rounded-full flex items-center justify-center z-10 transition-all duration-500 group-hover:opacity-0 group-hover:scale-75 group-hover:blur-sm">
-                   <Mic className="h-12 w-12 text-foreground dark:text-white relative z-10 drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]" />
+
+                {/* The Rotating Particle Sphere (Placed over the mic) */}
+                <div className="absolute inset-0 pointer-events-none z-10 opacity-100 group-hover:opacity-100 transition-opacity duration-300">
+                  <ParticleSphere isSpeaking={false} isHovered={isSphereHovered} isMicActive={true} voiceIntensity={isSphereHovered ? 0.8 : 0} />
                 </div>
               </button>
             </div>

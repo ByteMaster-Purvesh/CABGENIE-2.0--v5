@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef } from 'react';
 import { useLanguage } from './LanguageContext';
+import { ttsService } from '../services/ttsService';
 
 type AppMode = 'traditional' | 'ai';
 
@@ -60,22 +61,9 @@ export const getModeAnnouncement = (mode: AppMode, language: string = 'en') => {
 };
 
 const speakAnnouncement = (text: string, isMuted: boolean, language: string = 'en') => {
-  if (isMuted || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  
-  const utterance = new SpeechSynthesisUtterance(text);
-  const voices = window.speechSynthesis.getVoices();
+  if (isMuted) return;
   const langPrefix = language === 'hi' ? 'hi' : language === 'mr' ? 'mr' : 'en';
-  
-  const targetVoices = voices.filter(v => v.lang.startsWith(langPrefix));
-  const selectedVoice = targetVoices.find(v => v.name.includes('Female') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Zira')) || targetVoices[0];
-  
-  if (selectedVoice) utterance.voice = selectedVoice;
-  utterance.lang = language === 'hi' ? 'hi-IN' : language === 'mr' ? 'mr-IN' : 'en-US';
-  utterance.pitch = 1.0;
-  utterance.rate = 1.0;
-  
-  window.speechSynthesis.speak(utterance);
+  ttsService.speak(text, langPrefix);
 };
 
 export const AppModeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -106,7 +94,7 @@ export const AppModeProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const toggleMute = () => {
-    if (!isMuted) window.speechSynthesis?.cancel();
+    if (!isMuted) ttsService.cancel();
     setIsMuted(!isMuted);
   };
 

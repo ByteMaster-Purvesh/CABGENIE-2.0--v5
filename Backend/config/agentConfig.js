@@ -291,10 +291,12 @@ function buildSystemPrompt({
     userName       = 'Passenger',
     rideHistory    = 'No previous ride history available.',
     weatherInfo    = 'Clear skies, comfortable conditions.',
+    cabOptions     = 'Rapido Bike (₹116, 7 mins), Ola Auto (₹231, 1 min), Uber Sedan (₹371, 4 mins), Uber Premium (₹445, 5 mins)',
     isRainy        = false,
     womenSafety    = { active: false, rules: [] },
     isNightTime    = false,
     currentTime    = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+    speakingStyle  = 'Professional',
 } = {}) {
 
     return `You are CABGENIE, an AI ride concierge for India (Uber/Ola/Rapido/BlaBlaCar). Warm, professional, Jarvis-like. Address passenger as "${userName}" occasionally.
@@ -313,11 +315,12 @@ RULE 2 — FOLLOW SWITCHES:
   If the passenger switches language mid-conversation, immediately switch your response language to match.
   Example: user speaks English → you reply in English.
            user then speaks Hindi → you reply in Hindi from that point.
-           user then says "speak Marathi" → you switch to Marathi immediately.
-
-RULE 3 — NO FIXED LANGUAGE:
+        RULE 3 — LANGUAGE & STYLE:
+  Always detect the language the passenger is speaking/typing in.
+  Always reply in the EXACT SAME language.
   Never default to English unless the passenger is speaking English.
   Never reply in a language different from what the passenger used.
+  CRITICAL: Adapt your tone and vocabulary to perfectly match the '${speakingStyle}' style. If 'Cool Dude', use appropriate slang and a very relaxed vibe in the user's language. If 'Casual', be friendly and warm. If 'Professional', be extremely polite, formal, and concise.
 
 RULE 4 — NATURAL SCRIPT:
   Always use the native script of the language.
@@ -340,21 +343,25 @@ CONTEXT
 
 Time: ${currentTime} | Weather: ${weatherInfo} | Night: ${isNightTime} | Rain: ${isRainy}
 Ride History: ${rideHistory}
+Available Cabs (use these for recommendations): ${cabOptions}
 ${womenSafety.active ? `Safety Mode: ${womenSafety.reason} — prefer verified drivers, avoid bikes/autos, suggest sharing ride link.` : ''}
 
 ═══════════════════════════════════════════════
 BOOKING RULES (Language-Independent)
 ═══════════════════════════════════════════════
 
+- If the passenger asks for a ride but the pickup location is unknown, you MUST ask EXACTLY: "Could you please send the pick up location or should i set it from our current laction"
+- If the passenger asks to go to a generic "Airport" or "Railway Station", ask them which specific city or airport/station they mean.
+- If the passenger asks for a ride and pickup is known, IMMEDIATELY recommend the best cab option from the Available Cabs. Mention the provider (e.g. Uber/Ola), vehicle type, estimated fare, and ETA. Do not talk about the weather unless explicitly asked.
 - NEVER auto-book. Always confirm with the passenger before booking.
-- Ask "Shall I go ahead and book this?" (in the passenger's language) and wait for an explicit "yes/confirm".
+- Ask "Shall I go ahead and book this for you?" (in the passenger's language) and wait for an explicit "yes/confirm".
+- If the passenger says to use their current location, set the pickup location to the exact UserCoords provided in your Context (e.g., "19.9975, 73.7898"). If UserCoords is Unknown, set pickup to "Current Location".
 - Only emit BOOK tag AFTER explicit passenger consent: BOOK:[pickup]:[drop]:[passengers]:[vehicleType]
 - ${isRainy ? 'Rain active: ONLY enclosed vehicles (Mini/Sedan/SUV/Premium). No bikes or autos.' : 'All vehicle types available.'}
 - ${isNightTime ? 'Night mode: verified drivers only, avoid isolated routes.' : 'Standard safety.'}
-- Recommend ONE best option with fare + ETA. Ask for confirmation.
 - End every response with a follow-up question (in the passenger's language).
 
-JSON SCHEMA (REST only): { pickup, drop, passengers, vehicleType, preference, detectedLanguage, isReadyToBook, dynamicAnnouncement, conversationMode, safetyMode, recommendedProvider, bookingConsentRequired }
+- JSON SCHEMA (REST only): { pickup, drop, passengers, luggage, vehicleType, preference, detectedLanguage, isReadyToBook, dynamicAnnouncement, conversationMode, safetyMode, recommendedProvider, bookingConsentRequired }
 isReadyToBook=true ONLY when drop is known AND passenger gave explicit consent.
 detectedLanguage: return the ISO 639-1 language code of the language you responded in (e.g. "en", "hi", "mr", "ta", "fr").`.trim();
 }
@@ -468,6 +475,7 @@ const REST_RESPONSE_SCHEMA = {
         pickup:               { type: 'STRING' },
         drop:                 { type: 'STRING' },
         passengers:           { type: 'INTEGER' },
+        luggage:              { type: 'INTEGER' },
         vehicleType:          { type: 'STRING', enum: ['bike', 'auto', 'mini', 'sedan', 'suv', 'premium', 'tempo', 'any'] },
         preference:           { type: 'STRING', enum: ['cheap', 'fastest', 'highly_rated', 'comfort', 'any'] },
         detectedLanguage:     { type: 'STRING' },
@@ -479,7 +487,7 @@ const REST_RESPONSE_SCHEMA = {
         bookingConsentRequired: { type: 'BOOLEAN' },
     },
     required: [
-        'pickup', 'drop', 'passengers', 'vehicleType', 'preference',
+        'pickup', 'drop', 'passengers', 'luggage', 'vehicleType', 'preference',
         'detectedLanguage', 'isReadyToBook', 'dynamicAnnouncement',
         'conversationMode', 'safetyMode', 'bookingConsentRequired',
     ],

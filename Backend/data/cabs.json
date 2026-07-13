@@ -1,0 +1,551 @@
+[
+  {
+    "id": "cab_bike_01",
+    "provider": "cabgenie",
+    "category": "bike",
+    "driverName": "Ravi Patil",
+    "rating": 4.8,
+    "performanceScore": 97,
+    "status": "available",
+    "vehicleNumber": "MH 15 KT 2341",
+    "reviews": [
+      { "reviewerName": "Customer 576", "rating": 5, "comment": "Very fast pickup!" },
+      { "reviewerName": "Customer 456", "rating": 4, "comment": "Smooth ride" }
+    ],
+    "lat": "19.9982",
+    "lng": "73.7905"
+  },
+  {
+    "id": "cab_bike_02",
+    "provider": "cabgenie",
+    "category": "bike",
+    "driverName": "Anil Gaikwad",
+    "rating": 4.6,
+    "performanceScore": 93,
+    "status": "available",
+    "vehicleNumber": "MH 15 AB 7892",
+    "reviews": [
+      { "reviewerName": "Customer 809", "rating": 4, "comment": "Great experience" }
+    ],
+    "lat": "20.0012",
+    "lng": "73.7856"
+  },
+  {
+    "id": "cab_bike_03",
+    "provider": "cabgenie",
+    "category": "bike",
+    "driverName": "Suresh Wagh",
+    "rating": 4.9,
+    "performanceScore": 98,
+    "status": "available",
+    "vehicleNumber": "MH 15 CD 3456",
+    "reviews": [
+      { "reviewerName": "Customer 332", "rating": 5, "comment": "Fastest ride ever!" },
+      { "reviewerName": "Customer 198", "rating": 5, "comment": "Very polite driver" }
+    ],
+    "lat": "19.9941",
+    "lng": "73.7952"
+  },
+  {
+    "id": "cab_bike_04",
+    "provider": "cabgenie",
+    "category": "bike",
+    "driverName": "Vijay Deshmukh",
+    "rating": 4.5,
+    "performanceScore": 91,
+    "status": "available",
+    "vehicleNumber": "MH 15 EF 5678",
+    "reviews": [
+      { "reviewerName": "Customer 721", "rating": 4, "comment": "Good ride" }
+    ],
+    "lat": "20.0055",
+    "lng": "73.7821"
+  },
+  {
+    "id": "cab_bike_05",
+    "provider": "cabgenie",
+    "category": "bike",
+    "driverName": "Prakash More",
+    "rating": 4.7,
+    "performanceScore": 95,
+    "status": "available",
+    "vehicleNumber": "MH 15 GH 9012",
+    "reviews": [
+      { "reviewerName": "Customer 445", "rating": 5, "comment": "Excellent!" }
+    ],
+    "lat": "19.9908",
+    "lng": "73.7978"
+  },
+  {
+    "id": "cab_bike_06",
+    "provider": "cabgenie",
+    "category": "bike",
+    "driverName": "Ganesh Shinde",
+    "rating": 4.4,
+    "performanceScore": 89,
+    "status": "available",
+    "vehicleNumber": "MH 15 IJ 3457",
+    "reviews": [
+      { "reviewerName": "Customer 667", "rating": 4, "comment": "Decent ride" }
+    ],
+    "lat": "20.0098",
+    "lng": "73.7790"
+  },
+  {
+    "id": "cab_mini_01",
+    "provider": "cabgenie",
+    "category": "mini",
+    "driverName": "Mahesh Jadhav",
+    "rating": 4.9,
+    "performanceScore": 99,
+    "status": "available",
+    "vehicleNumber": "MH 15 MN 1234",
+    "reviews": [
+      { "reviewerName": "Customer 582", "rating": 5, "comment": "Very polite driver" },
+      { "reviewerName": "Customer 45", "rating": 5, "comment": "Excellent AC!" }
+    ],
+    "lat": "19.9961",
+    "lng": "73.7878"
+  },
+  {
+    "id": "cab_mini_02",
+    "provider": "cabgenie",
+    "category": "mini",
+    "driverName": "Ramesh Kale",
+    "rating": 4.5,
+    "performanceScore": 92,
+    "status": "available",
+    "vehicleNumber": "MH 15 OP 5678",
+    "reviews": [
+      { "reviewerName": "Customer 889", "rating": 4, "comment": "Good service" }
+    ],
+    "lat": "20.0035",
+    "lng": "73.7932"
+  },
+  {
+    "id": "cab_mini_03",
+    "provider": "cabgenie",
+    "category": "mini",
+    "driverName": "Kiran Sonawane",
+    "rating": 4.7,
+    "performanceScore": 96,
+    "status": "available",
+    "vehicleNumber": "MH 15 QR 9012",
+    "reviews": [
+      { "reviewerName": "Customer 156", "rating": 5, "comment": "Clean car!" },
+      { "reviewerName": "Customer 501", "rating": 4, "comment": "Nice ride" }
+    ],
+    "lat": "19.9898",
+    "lng": "73.7845"
+  },
+  {
+    "id": "cab_mini_04",
+    "provider": "cabgenie",
+    "category": "mini",
+    "driverName": "Deepak Pawar",
+    "rating": 4.6,
+    "performanceScore": 94,
+    "status": "available",
+    "vehicleNumber": "MH 15 ST 3456",
+    "reviews": [
+      { "reviewerName": "Customer 290", "rating": 4, "comment": "Comfortable" }
+    ],
+    "lat": "20.0078",
+    "lng": "73.7868"
+  },
+  {
+    "id": "cab_mini_05",
+    "provider": "cabgenie",
+    "category": "mini",
+    "driverName": "Sanjay Bhosle",
+    "rating": 4.8,
+    "performanceScore": 97,
+    "status": "available",
+    "vehicleNumber": "MH 15 UV 7890",
+    "reviews": [
+      { "reviewerName": "Customer 534", "rating": 5, "comment": "Best mini cab!" }
+    ],
+    "lat": "19.9925",
+    "lng": "73.7990"
+  },
+  {
+    "id": "cab_mini_06",
+    "provider": "cabgenie",
+    "category": "mini",
+    "driverName": "Nitin Kulkarni",
+    "rating": 4.3,
+    "performanceScore": 88,
+    "status": "available",
+    "vehicleNumber": "MH 15 WX 1234",
+    "reviews": [
+      { "reviewerName": "Customer 812", "rating": 4, "comment": "Okay ride" }
+    ],
+    "lat": "20.0110",
+    "lng": "73.7810"
+  },
+  {
+    "id": "cab_sedan_01",
+    "provider": "cabgenie",
+    "category": "sedan",
+    "driverName": "Rohit Chavan",
+    "rating": 4.8,
+    "performanceScore": 96,
+    "status": "available",
+    "vehicleNumber": "MH 15 AB 4567",
+    "reviews": [
+      { "reviewerName": "Customer 345", "rating": 5, "comment": "Premium experience" },
+      { "reviewerName": "Customer 678", "rating": 5, "comment": "Spacious and clean" }
+    ],
+    "lat": "19.9970",
+    "lng": "73.7920"
+  },
+  {
+    "id": "cab_sedan_02",
+    "provider": "cabgenie",
+    "category": "sedan",
+    "driverName": "Ajay Nikam",
+    "rating": 4.7,
+    "performanceScore": 95,
+    "status": "available",
+    "vehicleNumber": "MH 15 CD 8901",
+    "reviews": [
+      { "reviewerName": "Customer 234", "rating": 5, "comment": "Very comfortable" }
+    ],
+    "lat": "20.0025",
+    "lng": "73.7870"
+  },
+  {
+    "id": "cab_sedan_03",
+    "provider": "cabgenie",
+    "category": "sedan",
+    "driverName": "Sachin Thombare",
+    "rating": 4.9,
+    "performanceScore": 98,
+    "status": "available",
+    "vehicleNumber": "MH 15 EF 2345",
+    "reviews": [
+      { "reviewerName": "Customer 567", "rating": 5, "comment": "Like a private car!" },
+      { "reviewerName": "Customer 890", "rating": 5, "comment": "5 star driver" }
+    ],
+    "lat": "19.9935",
+    "lng": "73.7958"
+  },
+  {
+    "id": "cab_sedan_04",
+    "provider": "cabgenie",
+    "category": "sedan",
+    "driverName": "Amol Deshpande",
+    "rating": 4.6,
+    "performanceScore": 93,
+    "status": "available",
+    "vehicleNumber": "MH 15 GH 6789",
+    "reviews": [
+      { "reviewerName": "Customer 412", "rating": 4, "comment": "Smooth ride" }
+    ],
+    "lat": "20.0065",
+    "lng": "73.7835"
+  },
+  {
+    "id": "cab_sedan_05",
+    "provider": "cabgenie",
+    "category": "sedan",
+    "driverName": "Rahul Mane",
+    "rating": 4.5,
+    "performanceScore": 91,
+    "status": "available",
+    "vehicleNumber": "MH 15 IJ 0123",
+    "reviews": [
+      { "reviewerName": "Customer 789", "rating": 4, "comment": "Good value" }
+    ],
+    "lat": "19.9888",
+    "lng": "73.7985"
+  },
+  {
+    "id": "cab_sedan_06",
+    "provider": "cabgenie",
+    "category": "sedan",
+    "driverName": "Yogesh Gavhane",
+    "rating": 4.4,
+    "performanceScore": 90,
+    "status": "available",
+    "vehicleNumber": "MH 15 KL 4567",
+    "reviews": [
+      { "reviewerName": "Customer 123", "rating": 4, "comment": "Nice sedan" }
+    ],
+    "lat": "20.0088",
+    "lng": "73.7780"
+  },
+  {
+    "id": "cab_suv_01",
+    "provider": "cabgenie",
+    "category": "suv",
+    "driverName": "Vishal Ahire",
+    "rating": 4.9,
+    "performanceScore": 99,
+    "status": "available",
+    "vehicleNumber": "MH 15 MN 8901",
+    "reviews": [
+      { "reviewerName": "Customer 901", "rating": 5, "comment": "Perfect for family" },
+      { "reviewerName": "Customer 234", "rating": 5, "comment": "Loved the SUV" }
+    ],
+    "lat": "19.9955",
+    "lng": "73.7895"
+  },
+  {
+    "id": "cab_suv_02",
+    "provider": "cabgenie",
+    "category": "suv",
+    "driverName": "Tushar Borse",
+    "rating": 4.7,
+    "performanceScore": 96,
+    "status": "available",
+    "vehicleNumber": "MH 15 OP 2345",
+    "reviews": [
+      { "reviewerName": "Customer 567", "rating": 5, "comment": "Spacious!" }
+    ],
+    "lat": "20.0042",
+    "lng": "73.7915"
+  },
+  {
+    "id": "cab_suv_03",
+    "provider": "cabgenie",
+    "category": "suv",
+    "driverName": "Sandip Giri",
+    "rating": 4.6,
+    "performanceScore": 94,
+    "status": "available",
+    "vehicleNumber": "MH 15 QR 6789",
+    "reviews": [
+      { "reviewerName": "Customer 345", "rating": 4, "comment": "Great SUV ride" }
+    ],
+    "lat": "19.9915",
+    "lng": "73.7940"
+  },
+  {
+    "id": "cab_suv_04",
+    "provider": "cabgenie",
+    "category": "suv",
+    "driverName": "Akash Pagare",
+    "rating": 4.8,
+    "performanceScore": 97,
+    "status": "available",
+    "vehicleNumber": "MH 15 ST 0123",
+    "reviews": [
+      { "reviewerName": "Customer 678", "rating": 5, "comment": "Big and comfortable" }
+    ],
+    "lat": "20.0072",
+    "lng": "73.7852"
+  },
+  {
+    "id": "cab_suv_05",
+    "provider": "cabgenie",
+    "category": "suv",
+    "driverName": "Shivam Thakur",
+    "rating": 4.5,
+    "performanceScore": 92,
+    "status": "available",
+    "vehicleNumber": "MH 15 UV 4567",
+    "reviews": [
+      { "reviewerName": "Customer 901", "rating": 4, "comment": "Good SUV" }
+    ],
+    "lat": "19.9878",
+    "lng": "73.7968"
+  },
+  {
+    "id": "cab_suv_06",
+    "provider": "cabgenie",
+    "category": "suv",
+    "driverName": "Nilesh Pawar",
+    "rating": 4.4,
+    "performanceScore": 90,
+    "status": "available",
+    "vehicleNumber": "MH 15 WX 8901",
+    "reviews": [
+      { "reviewerName": "Customer 234", "rating": 4, "comment": "Decent SUV" }
+    ],
+    "lat": "20.0105",
+    "lng": "73.7802"
+  },
+  {
+    "id": "cab_premium_01",
+    "provider": "cabgenie",
+    "category": "premium",
+    "driverName": "Rajesh Kumar",
+    "rating": 5.0,
+    "performanceScore": 99,
+    "status": "available",
+    "vehicleNumber": "MH 15 LX 0001",
+    "reviews": [
+      { "reviewerName": "Customer 100", "rating": 5, "comment": "Luxury experience!" },
+      { "reviewerName": "Customer 200", "rating": 5, "comment": "Best cab I ever took" }
+    ],
+    "lat": "19.9968",
+    "lng": "73.7888"
+  },
+  {
+    "id": "cab_premium_02",
+    "provider": "cabgenie",
+    "category": "premium",
+    "driverName": "Manish Joshi",
+    "rating": 4.9,
+    "performanceScore": 98,
+    "status": "available",
+    "vehicleNumber": "MH 15 LX 0002",
+    "reviews": [
+      { "reviewerName": "Customer 300", "rating": 5, "comment": "Top class" }
+    ],
+    "lat": "20.0018",
+    "lng": "73.7925"
+  },
+  {
+    "id": "cab_premium_03",
+    "provider": "cabgenie",
+    "category": "premium",
+    "driverName": "Arvind Sharma",
+    "rating": 4.8,
+    "performanceScore": 97,
+    "status": "available",
+    "vehicleNumber": "MH 15 LX 0003",
+    "reviews": [
+      { "reviewerName": "Customer 400", "rating": 5, "comment": "Premium feel" }
+    ],
+    "lat": "19.9945",
+    "lng": "73.7938"
+  },
+  {
+    "id": "cab_premium_04",
+    "provider": "cabgenie",
+    "category": "premium",
+    "driverName": "Dinesh Kapoor",
+    "rating": 4.7,
+    "performanceScore": 95,
+    "status": "available",
+    "vehicleNumber": "MH 15 LX 0004",
+    "reviews": [
+      { "reviewerName": "Customer 500", "rating": 5, "comment": "Excellent luxury" }
+    ],
+    "lat": "20.0048",
+    "lng": "73.7858"
+  },
+  {
+    "id": "cab_minibus_01",
+    "provider": "cabgenie",
+    "category": "minibus",
+    "driverName": "Bharat Gaikwad",
+    "rating": 4.8,
+    "performanceScore": 96,
+    "status": "available",
+    "vehicleNumber": "MH 15 TM 1001",
+    "reviews": [
+      { "reviewerName": "Customer 600", "rating": 5, "comment": "Perfect for group travel" },
+      { "reviewerName": "Customer 700", "rating": 5, "comment": "Spacious and clean" }
+    ],
+    "lat": "19.9952",
+    "lng": "73.7912"
+  },
+  {
+    "id": "cab_minibus_02",
+    "provider": "cabgenie",
+    "category": "minibus",
+    "driverName": "Prashant Dhole",
+    "rating": 4.6,
+    "performanceScore": 93,
+    "status": "available",
+    "vehicleNumber": "MH 15 TM 1002",
+    "reviews": [
+      { "reviewerName": "Customer 800", "rating": 4, "comment": "Good for events" }
+    ],
+    "lat": "20.0032",
+    "lng": "73.7882"
+  },
+  {
+    "id": "cab_minibus_03",
+    "provider": "cabgenie",
+    "category": "minibus",
+    "driverName": "Sunil Bachche",
+    "rating": 4.5,
+    "performanceScore": 91,
+    "status": "available",
+    "vehicleNumber": "MH 15 TM 1003",
+    "reviews": [
+      { "reviewerName": "Customer 900", "rating": 4, "comment": "Comfortable van" }
+    ],
+    "lat": "19.9905",
+    "lng": "73.7948"
+  },
+  {
+    "id": "cab_minibus_04",
+    "provider": "cabgenie",
+    "category": "minibus",
+    "driverName": "Mohan Salunkhe",
+    "rating": 4.7,
+    "performanceScore": 95,
+    "status": "available",
+    "vehicleNumber": "MH 15 TM 1004",
+    "reviews": [
+      { "reviewerName": "Customer 111", "rating": 5, "comment": "Best for large groups" }
+    ],
+    "lat": "20.0085",
+    "lng": "73.7825"
+  },
+  {
+    "id": "cab_minibus_05",
+    "provider": "cabgenie",
+    "category": "minibus",
+    "driverName": "Yash Sawant",
+    "rating": 4.9,
+    "performanceScore": 98,
+    "status": "available",
+    "vehicleNumber": "MH 15 TM 1005",
+    "reviews": [
+      { "reviewerName": "Customer 222", "rating": 5, "comment": "Amazing van ride!" }
+    ],
+    "lat": "19.9870",
+    "lng": "73.7975"
+  },
+  {
+    "id": "cab_minibus_06",
+    "provider": "cabgenie",
+    "category": "minibus",
+    "driverName": "Pavan Thombre",
+    "rating": 4.3,
+    "performanceScore": 87,
+    "status": "available",
+    "vehicleNumber": "MH 15 TM 1006",
+    "reviews": [
+      { "reviewerName": "Customer 333", "rating": 4, "comment": "Standard service" }
+    ],
+    "lat": "20.0115",
+    "lng": "73.7795"
+  },
+  {
+    "id": "cab_bike_07",
+    "provider": "cabgenie",
+    "category": "bike",
+    "driverName": "Ashok Sonwane",
+    "rating": 4.6,
+    "performanceScore": 92,
+    "status": "available",
+    "vehicleNumber": "MH 15 BK 7701",
+    "reviews": [
+      { "reviewerName": "Customer 441", "rating": 4, "comment": "Quick ride" }
+    ],
+    "lat": "20.0130",
+    "lng": "73.7760"
+  },
+  {
+    "id": "cab_premium_05",
+    "provider": "cabgenie",
+    "category": "premium",
+    "driverName": "Vivek Rathi",
+    "rating": 4.8,
+    "performanceScore": 96,
+    "status": "available",
+    "vehicleNumber": "MH 15 LX 0005",
+    "reviews": [
+      { "reviewerName": "Customer 551", "rating": 5, "comment": "VIP treatment" }
+    ],
+    "lat": "19.9862",
+    "lng": "73.7995"
+  }
+]

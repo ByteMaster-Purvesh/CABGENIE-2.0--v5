@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mic, MicOff, Send, Car, Sparkles, Navigation, Plus, MapPin, Calendar, Clock, Plane, Building, UserPlus, ChevronDown, ChevronUp, X, Volume2, VolumeX, Globe, Edit2, Paperclip, CloudUpload, FilePlus, AudioLines } from 'lucide-react';
+import { Mic, MicOff, Send, Car, Sparkles, Navigation, Plus, MapPin, Calendar, Clock, Plane, Building, UserPlus, ChevronDown, ChevronUp, X, Volume2, VolumeX, Globe, Edit2, Paperclip, CloudUpload, FilePlus, AudioLines, Briefcase, Coffee, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import AIParticleSphere from './AIParticleSphere';
 import { useGeminiLive } from '../../hooks/useGeminiLive';
+import { ttsService } from '../../services/ttsService';
 
 // ─── Script-Based Language Detector ─────────────────────────────────────────
 // Detects the writing system of text using Unicode block ranges.
@@ -119,7 +120,7 @@ const AIHome: React.FC = () => {
   const [isActiveVoice, setIsActiveVoice] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isPreparingJourney, setIsPreparingJourney] = useState(false);
-  const [isVoiceMode, setIsVoiceMode] = useState(true);
+  const [isVoiceMode, setIsVoiceMode] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [isSphereHovered, setIsSphereHovered] = useState(false);
   
@@ -128,12 +129,15 @@ const AIHome: React.FC = () => {
   // Default to 'auto' — AI detects language at runtime
   const [spokenLanguage, setSpokenLanguage] = useState<string>('auto');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isStyleDropdownOpen, setIsStyleDropdownOpen] = useState(false);
   const [isAttachmentMenuOpen, setIsAttachmentMenuOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [speakingStyle, setSpeakingStyle] = useState('Professional');
+  const [showGradient, setShowGradient] = useState(true);
   const navigate = useNavigate();
 
-  const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').trim();
+  const apiUrl = (import.meta.env.VITE_API_URL || '/api').trim();
   const { isMicActive, isAiSpeaking, userVoiceIntensity, connectLive, disconnectLive, startMic, stopMic, isLiveConnected } = useGeminiLive(
     apiUrl,
     // onUserFinalText
@@ -243,6 +247,23 @@ const AIHome: React.FC = () => {
     }
   }, []);
 
+  const gradientTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const triggerGradient = () => {
+    setShowGradient(true);
+    if (gradientTimeoutRef.current) clearTimeout(gradientTimeoutRef.current);
+    gradientTimeoutRef.current = setTimeout(() => {
+      setShowGradient(false);
+    }, 2000);
+  };
+
+  useEffect(() => {
+    triggerGradient();
+    return () => {
+      if (gradientTimeoutRef.current) clearTimeout(gradientTimeoutRef.current);
+    };
+  }, []);
+
   const recognitionRef = useRef<unknown>(null);
   const speakingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const silenceSubmitTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -259,7 +280,7 @@ const AIHome: React.FC = () => {
   // MIN_CALL_INTERVAL_MS: minimum time between successive /api/ai/query calls.
   const lastApiCallRef    = useRef<number>(0);
   const isProcessingRef   = useRef<boolean>(false); // sync ref mirrors isProcessing state
-  const MIN_CALL_INTERVAL_MS = 15000; // 15s cooldown — matches backend (5 RPM free tier)
+  const MIN_CALL_INTERVAL_MS = 2000; // Reduced to 2s so the backend handles the 15s limit gracefully with 429 messages
 
   useEffect(() => {
     if (chatEndRef.current) {
@@ -281,7 +302,7 @@ const AIHome: React.FC = () => {
     const name = (user as any)?.profile?.firstName || 'there';
     // Auto-detect mode: universal multilingual welcome
     if (langCode === 'auto') {
-      return `Hello ${name}! I'm CABGENIE, your personal AI ride concierge. 🌐 You can speak to me in any language — English, Hindi, Marathi, Tamil, Arabic, French, or any other. Where would you like to go today?`;
+      return `Hello ${name}! I'm CABGENIE, your personal AI ride concierge. You can speak to me in any language — English, Hindi, Marathi, Tamil, Arabic, French, or any other. Where would you like to go today?`;
     }
     const greetings: Record<string, string> = {
       en: `Hello ${name}! I'm CABGENIE, your personal ride concierge. Where would you like to go today?`,
@@ -316,7 +337,7 @@ const AIHome: React.FC = () => {
       }, 600);
       return () => clearTimeout(timer);
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isVoiceMode]); // Trigger greeting when entering Voice Mode
 
   useEffect(() => {
     return () => {
@@ -328,9 +349,7 @@ const AIHome: React.FC = () => {
       if (speakingTimeoutRef.current) clearTimeout(speakingTimeoutRef.current);
       if (silenceSubmitTimeoutRef.current) clearTimeout(silenceSubmitTimeoutRef.current);
       if (fallbackTimeoutRef.current) clearTimeout(fallbackTimeoutRef.current);
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      ttsService.cancel();
       // Stop any Google Translate TTS audio
       if (gTranslateAudioRef.current) {
         gTranslateAudioRef.current.pause();
@@ -387,9 +406,7 @@ const AIHome: React.FC = () => {
 
       recognition.onspeechstart = () => {
         setIsActiveVoice(true);
-        if (window.speechSynthesis?.speaking) {
-          window.speechSynthesis.cancel();
-        }
+        ttsService.cancel();
       };
 
       recognition.onspeechend = () => setIsActiveVoice(false);
@@ -418,8 +435,8 @@ const AIHome: React.FC = () => {
         setInputText(displayText);
 
         // Barge-in: cancel TTS if user is speaking
-        if (displayText.trim() && window.speechSynthesis?.speaking) {
-          window.speechSynthesis.cancel();
+        if (displayText.trim()) {
+          ttsService.cancel();
         }
 
         // Only schedule auto-submit if we have *some* content
@@ -467,180 +484,24 @@ const AIHome: React.FC = () => {
    * volume, even when the user's OS has no native mr-IN / hi-IN voice.
    */
 
-  // Google Translate TTS language codes (slightly different from BCP-47)
-  const GTTS_LANG_MAP: Record<string, string> = {
-    'en': 'en', 'hi': 'hi', 'mr': 'mr', 'gu': 'gu', 'ta': 'ta', 'pa': 'pa',
-    'bn': 'bn', 'te': 'te', 'kn': 'kn', 'ml': 'ml', 'ur': 'ur',
-    'es': 'es', 'ru': 'ru', 'fr': 'fr', 'ar': 'ar', 'ja': 'ja',
-    'zh': 'zh-CN', 'de': 'de', 'it': 'it', 'pt': 'pt', 'ko': 'ko',
-  };
-
-
-  /**
-   * Speaks text via Google Translate TTS (Tier 2 fallback).
-   * Splits long text into ≤200-char chunks and plays them sequentially.
-   */
-  const speakViaGoogleTranslate = (text: string, langCode: string, onEndCallback?: () => void) => {
-    const gtLang = GTTS_LANG_MAP[langCode] || langCode;
-    const MAX_CHUNK = 180;
-
-    // Split text by sentence boundaries, keeping chunks ≤ MAX_CHUNK chars
-    const sentences = text.match(/[^.!?।॥]+[.!?।॥]*/g) || [text];
-    const chunks: string[] = [];
-    let current = '';
-    for (const s of sentences) {
-      if ((current + s).length > MAX_CHUNK && current.length > 0) {
-        chunks.push(current.trim());
-        current = s;
-      } else {
-        current += s;
-      }
-    }
-    if (current.trim()) chunks.push(current.trim());
-
-    let idx = 0;
-
-    const playNext = () => {
-      if (idx >= chunks.length) {
-        setSpeakingMsgId(null);
-        onEndCallback?.();
-        return;
-      }
-      const chunk = chunks[idx++];
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunk)}&tl=${gtLang}&client=tw-ob`;
-      
-      // Stop any previous audio
-      if (gTranslateAudioRef.current) {
-        gTranslateAudioRef.current.pause();
-        gTranslateAudioRef.current.src = '';
-      }
-      
-      const audio = new Audio(url);
-      audio.volume = 1.0;  // Full volume — this is the fix for the 'speaking quietly' issue
-      gTranslateAudioRef.current = audio;
-
-      audio.onended = playNext;
-      audio.onerror = () => {
-        console.warn('[TTS] Google Translate chunk failed, skipping:', chunk.substring(0, 30));
-        playNext(); // skip broken chunk
-      };
-
-      audio.play().catch(err => {
-        console.error('[TTS] Audio play() blocked:', err);
-        setSpeakingMsgId(null);
-        onEndCallback?.();
-      });
-    };
-
-    playNext();
-  };
-
   const speak = (text: string, langPrefixOverride?: string, onEndCallback?: () => void, msgId?: string) => {
     if (isMuted) {
       onEndCallback?.();
       return;
     }
 
-    // Cancel any ongoing speech
-    if (fallbackTimeoutRef.current) {
-      clearTimeout(fallbackTimeoutRef.current);
-      fallbackTimeoutRef.current = null;
-    }
-    if (gTranslateAudioRef.current) {
-      gTranslateAudioRef.current.pause();
-      gTranslateAudioRef.current.src = '';
-    }
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    ttsService.cancel();
     if (msgId) setSpeakingMsgId(msgId);
 
-    // When spokenLanguage is 'auto', use the AI-detected language from the response.
-    // The detectedLanguage field from Gemini is passed as langPrefixOverride.
-    // If neither is available (e.g., greeting), fall back to 'en'.
     const resolvedLang = (langPrefixOverride && langPrefixOverride !== 'auto') ? langPrefixOverride
                        : (spokenLanguage !== 'auto') ? spokenLanguage
                        : 'en';
     const activeLangPrefix = resolvedLang;
 
-    // ── Tier 1: Browser Web Speech API ─────────────────────────────────────
-
-    const tryBrowserVoice = (): boolean => {
-      if (!window.speechSynthesis) return false;
-      const voices = window.speechSynthesis.getVoices();
-      const targetVoices = voices.filter(v =>
-        v.lang.toLowerCase().startsWith(activeLangPrefix.toLowerCase())
-      );
-      // Prefer Google-branded voices (better quality & language coverage)
-      const premiumVoice = targetVoices.find(v =>
-        v.name.includes('Google') || v.name.includes('Female') ||
-        v.name.includes('Natural') || v.name.includes('Samantha') || v.name.includes('Zira')
-      ) || targetVoices[0];
-
-      if (!premiumVoice) return false; // no voice → Tier 2
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      utteranceRef.current = utterance;
-      utterance.voice = premiumVoice;
-      utterance.lang = premiumVoice.lang;
-      utterance.pitch = 1.05;
-      utterance.rate = 0.95;
-      utterance.volume = 1;
-
-      const estimatedDurationMs = (text.length * 75) + 2000;
-      let didCallbackRun = false;
-      const triggerCallback = () => {
-        if (!didCallbackRun) {
-          didCallbackRun = true;
-          setSpeakingMsgId(null);
-          if (fallbackTimeoutRef.current) { clearTimeout(fallbackTimeoutRef.current); fallbackTimeoutRef.current = null; }
-          onEndCallback?.();
-        }
-      };
-
-      utterance.onend   = () => triggerCallback();
-      utterance.onerror = (ev) => {
-        console.warn('[TTS Tier1] Browser voice error:', ev.error, '— falling back to Google Translate');
-        // Don't call triggerCallback here; fall through to Tier 2
-        speakViaGoogleTranslate(text, activeLangPrefix, () => { setSpeakingMsgId(null); onEndCallback?.(); });
-      };
-
-      fallbackTimeoutRef.current = setTimeout(() => {
-        // If synthesis never fired onend (Chrome bug), assume done
-        console.warn('[TTS Tier1] Safety timeout — triggering callback');
-        triggerCallback();
-      }, estimatedDurationMs);
-
-      window.speechSynthesis.speak(utterance);
-      return true;
-    };
-
-    // For Indian languages or if browser has the voice, try Tier 1 first
-    // For Indian non-English languages with no typical browser voice, go straight to Tier 2
-    const indianScriptLangs = ['hi', 'mr', 'gu', 'ta', 'pa', 'bn', 'te', 'kn', 'ml', 'ur'];
-    const preferGoogleTranslate = indianScriptLangs.includes(activeLangPrefix);
-
-    if (preferGoogleTranslate) {
-      // ── Tier 2 Direct: Google Translate TTS (Indian script languages) ────
-      // These rarely have browser voices; skip Tier 1 entirely.
-      console.log(`[TTS] Using Google Translate TTS for: ${activeLangPrefix}`);
-      speakViaGoogleTranslate(text, activeLangPrefix, () => {
-        setSpeakingMsgId(null);
-        onEndCallback?.();
-      });
-    } else {
-      // ── Tier 1: Try browser first, Tier 2 as fallback ──────────────────
-      const voices = window.speechSynthesis?.getVoices() || [];
-      const hasVoice = voices.some(v => v.lang.toLowerCase().startsWith(activeLangPrefix.toLowerCase()));
-      if (hasVoice) {
-        tryBrowserVoice();
-      } else {
-        // Browser has no voice for this language either
-        console.log(`[TTS] No browser voice for '${activeLangPrefix}' — using Google Translate TTS`);
-        speakViaGoogleTranslate(text, activeLangPrefix, () => {
-          setSpeakingMsgId(null);
-          onEndCallback?.();
-        });
-      }
-    }
+    ttsService.speak(text, activeLangPrefix, () => {
+      setSpeakingMsgId(null);
+      if (onEndCallback) onEndCallback();
+    }, msgId, speakingStyle);
   };
 
   const toggleListening = (e?: React.MouseEvent) => {
@@ -650,7 +511,7 @@ const AIHome: React.FC = () => {
       setIsListening(false);
       setIsActiveVoice(false);
       setIsVoiceMode(false);
-      window.speechSynthesis?.cancel();
+      ttsService.cancel();
     } else {
       setIsVoiceMode(true);
       // Use local greeting — no extra Gemini API call here
@@ -670,7 +531,7 @@ const AIHome: React.FC = () => {
       setIsListening(false);
       setIsActiveVoice(false);
     } else {
-      startListening(false);
+      startListening(true);
     }
   };
   const handleMicClick = (e?: React.MouseEvent) => {
@@ -715,6 +576,7 @@ const AIHome: React.FC = () => {
     let pickup = '';
     let drop = '';
     let passengers = 1;
+    let luggage = 0;
     let vehicleType = 'any';
 
     let cleanQuery = query.toLowerCase();
@@ -779,7 +641,7 @@ const AIHome: React.FC = () => {
     if (pickup) pickup = pickup.charAt(0).toUpperCase() + pickup.slice(1);
     if (drop) drop = drop.charAt(0).toUpperCase() + drop.slice(1);
 
-    return { pickup, drop, passengers, vehicleType };
+    return { pickup, drop, passengers, luggage, vehicleType };
   };
 
   const processQuery = async (query: string) => {
@@ -815,7 +677,7 @@ const AIHome: React.FC = () => {
     setInputText('');
 
     try {
-      const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').trim();
+      const apiUrl = (import.meta.env.VITE_API_URL || '/api').trim();
       
       // Map message thread to backend OpenAI history
       const historyPayload = messages.map(m => ({
@@ -833,7 +695,8 @@ const AIHome: React.FC = () => {
           language: spokenLanguage,
           userId: (user as any)?._id || (user as any)?.id || '',
           firstName: firstName,
-          coords: coords
+          coords: coords,
+          speakingStyle: speakingStyle
         })
       });
       
@@ -842,10 +705,12 @@ const AIHome: React.FC = () => {
       isProcessingRef.current = false; // release guard
 
       if (resData.success && resData.data) {
-        const { pickup, drop, passengers, vehicleType, preference, dynamicAnnouncement, detectedLanguage, isReadyToBook } = resData.data;
+        const { pickup, drop, passengers, luggage, vehicleType, preference, dynamicAnnouncement, detectedLanguage, isReadyToBook } = resData.data;
         
         // Safety guard: only allow redirection if both drop location and booking intent are present and valid
-        const validatedReadyToBook = !!isReadyToBook && !!drop && drop.trim() !== '';
+        // In voice mode, we require explicit confirmation to redirect so the continuous conversation doesn't break
+        const isConfirming = /\b(confirm|yes|book it|book this|proceed|done)\b/i.test(query);
+        const validatedReadyToBook = (isVoiceMode ? isConfirming : !!isReadyToBook) && !!drop && drop.trim() !== '';
 
         // Append AI message — stamp detectedLanguage so 'Read aloud' uses the right voice.
         // Resolution priority:
@@ -883,9 +748,14 @@ const AIHome: React.FC = () => {
                 let navUrl = `/booking?drop=${encodeURIComponent(drop || '')}`;
                 if (pickup) navUrl += `&pickup=${encodeURIComponent(pickup)}`;
                 if (passengers > 1) navUrl += `&passengers=${passengers}`;
+                if (luggage > 0) navUrl += `&luggage=${luggage}`;
                 if (vehicleType && vehicleType !== 'any') navUrl += `&vehicleType=${vehicleType}`;
                 if (preference && preference !== 'any') navUrl += `&preference=${preference}`;
                 if (detectedLanguage) navUrl += `&detectedLanguage=${detectedLanguage}`;
+                
+                if (isConfirming) {
+                  navUrl += `&autoConfirm=true`;
+                }
                 
                 navigate(navUrl);
               }, 2500);
@@ -902,9 +772,14 @@ const AIHome: React.FC = () => {
               let navUrl = `/booking?drop=${encodeURIComponent(drop || '')}`;
               if (pickup) navUrl += `&pickup=${encodeURIComponent(pickup)}`;
               if (passengers > 1) navUrl += `&passengers=${passengers}`;
+              if (luggage > 0) navUrl += `&luggage=${luggage}`;
               if (vehicleType && vehicleType !== 'any') navUrl += `&vehicleType=${vehicleType}`;
               if (preference && preference !== 'any') navUrl += `&preference=${preference}`;
               if (detectedLanguage) navUrl += `&detectedLanguage=${detectedLanguage}`;
+              
+              if (isConfirming) {
+                navUrl += `&autoConfirm=true`;
+              }
               
               navigate(navUrl);
             }, 3500);
@@ -912,8 +787,8 @@ const AIHome: React.FC = () => {
         }
         return;
       } else if (!resData.success) {
-        // If the backend explicitly returns failure (e.g., API key missing), let the AI announce it
-        const errorMessage = resData.message || "I am currently experiencing an error connecting to my core brain.";
+        // If the backend explicitly returns failure (e.g., API key missing or Rate Limit 429), let the AI announce it
+        const errorMessage = resData.data?.dynamicAnnouncement || resData.message || "I am currently experiencing an error connecting to my core brain.";
         const errorAiMessage: Message = { id: (Date.now() + 1).toString(), sender: 'ai', text: errorMessage };
         setMessages(prev => [...prev, errorAiMessage]);
         
@@ -933,8 +808,9 @@ const AIHome: React.FC = () => {
     isProcessingRef.current = false;
     const parsed = parseVoiceQuery(query);
     
+    const isConfirmingFallback = /\b(confirm|yes|book it|book this|proceed|done)\b/i.test(query);
     const hasBookingIntent = query.toLowerCase().match(/\b(book|taxi|cab|ride|confirm|reserve|find me|get me)\b/i);
-    const shouldRedirect = !!parsed.drop && !!hasBookingIntent;
+    const shouldRedirect = !!parsed.drop && !!hasBookingIntent && (!isVoiceMode || isConfirmingFallback);
 
     let reply = "";
     if (shouldRedirect) {
@@ -982,11 +858,13 @@ const AIHome: React.FC = () => {
             let navUrl = `/booking?drop=${encodeURIComponent(parsed.drop)}`;
             if (parsed.pickup) navUrl += `&pickup=${encodeURIComponent(parsed.pickup)}`;
             if (parsed.passengers > 1) navUrl += `&passengers=${parsed.passengers}`;
+            if (parsed.luggage > 0) navUrl += `&luggage=${parsed.luggage}`;
             if (parsed.vehicleType !== 'any') navUrl += `&vehicleType=${parsed.vehicleType}`;
+            if (isConfirmingFallback) navUrl += `&autoConfirm=true`;
             navigate(navUrl);
           }, 1500);
         } else {
-          startListening();
+          if (isVoiceMode) startListening();
         }
       });
     } else {
@@ -998,7 +876,9 @@ const AIHome: React.FC = () => {
           let navUrl = `/booking?drop=${encodeURIComponent(parsed.drop)}`;
           if (parsed.pickup) navUrl += `&pickup=${encodeURIComponent(parsed.pickup)}`;
           if (parsed.passengers > 1) navUrl += `&passengers=${parsed.passengers}`;
+          if (parsed.luggage > 0) navUrl += `&luggage=${parsed.luggage}`;
           if (parsed.vehicleType !== 'any') navUrl += `&vehicleType=${parsed.vehicleType}`;
+          if (isConfirmingFallback) navUrl += `&autoConfirm=true`;
           navigate(navUrl);
         }, 3000);
       }
@@ -1070,14 +950,16 @@ const AIHome: React.FC = () => {
                 
 
                 {/* Speech Text Container with proper HCI layout boundaries */}
-                <div className="w-full flex-1 min-h-[100px] max-h-[30vh] overflow-y-auto flex flex-col items-center justify-center px-4 mb-4 sm:mb-6">
-                  <h2 className="font-sans text-lg font-medium text-foreground dark:text-white/90 text-center transition-colors duration-300 py-2">
+                <div className="w-full flex-1 min-h-[100px] max-h-[30vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] flex flex-col items-center justify-center px-4 mb-4 sm:mb-6">
+                  <h2 className="font-serif text-lg sm:text-xl md:text-2xl text-black dark:text-white text-center transition-colors duration-300 py-2 leading-snug max-w-4xl mx-auto">
                     {isProcessing ? (
-                      <span className="text-primary animate-pulse font-semibold">Thinking...</span>
-                    ) : (lastAiMessage) ? (
-                      <span className="text-foreground/90 dark:text-white/90 font-medium">{lastAiMessage.text}</span>
+                      <span className="text-primary animate-pulse">Thinking...</span>
+                    ) : inputText ? (
+                      <span className="text-black dark:text-white">{inputText}</span>
+                    ) : lastAiMessage ? (
+                      <span className="text-black dark:text-white">{lastAiMessage.text}</span>
                     ) : (
-                      inputText || ""
+                      ""
                     )}
                   </h2>
                 </div>
@@ -1089,7 +971,7 @@ const AIHome: React.FC = () => {
                   onMouseLeave={() => setIsSphereHovered(false)}
                 >
                   <AIParticleSphere 
-                    isSpeaking={isActiveVoice || isAiSpeaking || (window.speechSynthesis && window.speechSynthesis.speaking)} 
+                    isSpeaking={isActiveVoice || isAiSpeaking || ttsService.getSpeakingState()} 
                     isMicActive={isMicActive || isListening}
                     voiceIntensity={userVoiceIntensity}
                     isHovered={isSphereHovered} 
@@ -1100,13 +982,13 @@ const AIHome: React.FC = () => {
                 <div className="flex items-center gap-2 mb-3">
                   <div className={`w-2 h-2 rounded-full transition-all duration-500 ${
                     isLiveConnected 
-                      ? 'bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.8)] animate-pulse' 
-                      : 'bg-red-400 shadow-[0_0_6px_rgba(248,113,113,0.8)]'
+                      ? 'bg-green-600 dark:bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.8)] animate-pulse' 
+                      : 'bg-green-600 dark:bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.8)] animate-pulse opacity-70'
                   }`} />
                   <span className={`text-xs font-medium transition-colors duration-300 ${
                     isLiveConnected 
-                      ? 'text-green-400' 
-                      : 'text-red-400'
+                      ? 'text-green-600 dark:text-green-400' 
+                      : 'text-green-600 dark:text-green-400 opacity-70'
                   }`}>
                     {isLiveConnected ? 'AI Connected' : 'Connecting...'}
                   </span>
@@ -1116,7 +998,7 @@ const AIHome: React.FC = () => {
                   {isMicActive || isListening ? (
                     <span className="text-primary">Say something...</span>
                   ) : (
-                    <span className="text-muted-foreground dark:text-white/50">Muted</span>
+                    <span className="text-black dark:text-white opacity-70">Muted</span>
                   )}
                 </div>
 
@@ -1127,8 +1009,8 @@ const AIHome: React.FC = () => {
                        if (isListening) {
                          try { (recognitionRef.current as {stop?: () => void})?.stop?.(); } catch (err) { console.error(err); }
                          setIsListening(false);
-                         setIsActiveVoice(false);
-                         window.speechSynthesis?.cancel();
+                         ttsService.cancel();
+                         setSpeakingMsgId(null);
                        }
                        if (isMicActive) {
                          stopMic();
@@ -1206,8 +1088,7 @@ const AIHome: React.FC = () => {
                                 onClick={() => {
                                   if (speakingMsgId === msg.id) {
                                     // Stop current playback
-                                    if (gTranslateAudioRef.current) { gTranslateAudioRef.current.pause(); gTranslateAudioRef.current.src = ''; }
-                                    if (window.speechSynthesis) window.speechSynthesis.cancel();
+                                    ttsService.cancel();
                                     setSpeakingMsgId(null);
                                   } else {
                                     // Use the language Gemini detected for THIS message,
@@ -1265,23 +1146,80 @@ const AIHome: React.FC = () => {
               </div>
 
               {/* The Input Container */}
-              <div className="relative group w-full mb-10">
-                {selectedFile && (
-                  <div className="absolute -top-12 left-2 flex items-center gap-2 bg-card border border-border dark:border-white/10 px-3 py-1.5 rounded-full shadow-md z-10">
-                    <Paperclip className="h-4 w-4 text-primary" />
-                    <span className="text-sm text-foreground dark:text-white/80 max-w-[200px] truncate">{selectedFile.name}</span>
-                    <button onClick={() => setSelectedFile(null)} className="text-muted-foreground hover:text-red-500 transition-colors ml-1">
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                )}
-                <input type="file" ref={photoInputRef} className="hidden" accept="image/*" onChange={handleFileSelect} />
-                <input type="file" ref={fileInputRef} className="hidden" accept="*" onChange={handleFileSelect} />
+              <div className="relative w-full mb-10">
+                {/* Voice Style Selector */}
+                <div className="flex justify-end mb-3">
+                   <div className="relative z-50">
+                      <div 
+                        className="relative bg-card dark:bg-[#1e1e1f] border border-border dark:border-white/10 rounded-full px-3 py-1.5 flex items-center gap-2 transition-colors hover:bg-muted dark:hover:bg-white/5 cursor-pointer" 
+                        onClick={() => setIsStyleDropdownOpen(!isStyleDropdownOpen)}
+                      >
+                          {speakingStyle === 'Professional' && <Briefcase className="h-3.5 w-3.5 text-primary" />}
+                          {speakingStyle === 'Casual' && <Coffee className="h-3.5 w-3.5 text-orange-400" />}
+                          {speakingStyle === 'Cool dude' && <Zap className="h-3.5 w-3.5 text-yellow-400" />}
+                          <span className="text-xs font-medium text-foreground dark:text-white/90 capitalize">{speakingStyle}</span>
+                          <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform duration-300 ${isStyleDropdownOpen ? 'rotate-180' : ''}`} />
+                      </div>
 
-                {/* Glowing border effect */}
-                <div className={`absolute -inset-[1.5px] rounded-[32px] bg-gradient-to-r from-primary via-yellow-400 dark:via-emerald to-primary opacity-20 dark:opacity-30 group-hover:opacity-50 dark:group-hover:opacity-60 transition duration-500 blur-[2px] ${isListening ? 'opacity-100 dark:opacity-100 animate-pulse' : ''}`} />
-                
-                <div className="relative flex items-center bg-card dark:bg-[#1e1e1f] rounded-[30px] p-2 pl-4 pr-3 shadow-xl dark:shadow-2xl min-h-[64px] border border-border dark:border-none">
+                      <AnimatePresence>
+                        {isStyleDropdownOpen && (
+                          <motion.div 
+                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                            transition={{ duration: 0.15 }}
+                            className="absolute right-0 top-full mt-2 w-40 bg-card dark:bg-[#1e1e1f] border border-border dark:border-white/10 rounded-2xl shadow-xl overflow-hidden z-50"
+                          >
+                            <div className="flex flex-col py-1.5">
+                              <button 
+                                onClick={() => { setSpeakingStyle('Professional'); setIsStyleDropdownOpen(false); }} 
+                                className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors text-left w-full ${speakingStyle === 'Professional' ? 'bg-primary/10 text-primary' : 'text-foreground dark:text-white/80 hover:bg-muted dark:hover:bg-white/5'}`}
+                              >
+                                <Briefcase className={`h-4 w-4 ${speakingStyle === 'Professional' ? 'text-primary' : 'text-muted-foreground'}`} />
+                                Professional
+                              </button>
+                              <button 
+                                onClick={() => { setSpeakingStyle('Casual'); setIsStyleDropdownOpen(false); }} 
+                                className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors text-left w-full ${speakingStyle === 'Casual' ? 'bg-orange-500/10 text-orange-500 dark:text-orange-400' : 'text-foreground dark:text-white/80 hover:bg-muted dark:hover:bg-white/5'}`}
+                              >
+                                <Coffee className={`h-4 w-4 ${speakingStyle === 'Casual' ? 'text-orange-500 dark:text-orange-400' : 'text-muted-foreground'}`} />
+                                Casual
+                              </button>
+                              <button 
+                                onClick={() => { setSpeakingStyle('Cool dude'); setIsStyleDropdownOpen(false); }} 
+                                className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors text-left w-full ${speakingStyle === 'Cool dude' ? 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400' : 'text-foreground dark:text-white/80 hover:bg-muted dark:hover:bg-white/5'}`}
+                              >
+                                <Zap className={`h-4 w-4 ${speakingStyle === 'Cool dude' ? 'text-yellow-600 dark:text-yellow-400' : 'text-muted-foreground'}`} />
+                                Cool Dude
+                              </button>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                   </div>
+                </div>
+
+                <div className="relative group w-full">
+                  {selectedFile && (
+                    <div className="absolute -top-12 left-2 flex items-center gap-2 bg-card border border-border dark:border-white/10 px-3 py-1.5 rounded-full shadow-md z-10">
+                      <Paperclip className="h-4 w-4 text-primary" />
+                      <span className="text-sm text-foreground dark:text-white/80 max-w-[200px] truncate">{selectedFile.name}</span>
+                      <button onClick={() => setSelectedFile(null)} className="text-muted-foreground hover:text-red-500 transition-colors ml-1">
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                  <input type="file" ref={photoInputRef} className="hidden" accept="image/*" onChange={handleFileSelect} />
+                  <input type="file" ref={fileInputRef} className="hidden" accept="*" onChange={handleFileSelect} />
+
+                <div className="relative w-full p-[2px] mb-10">
+                  {/* The spinning gradient layer container with overflow-hidden to crop the gradient into a rounded rectangle */}
+                  <div className="absolute inset-0 rounded-[32px] overflow-hidden pointer-events-none">
+                    <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200%] aspect-square bg-[conic-gradient(from_0deg,transparent_0_315deg,#4285f4_325deg,#ea4335_340deg,#fbbc05_350deg,#34a853_360deg)] animate-[spin_5s_linear_infinite] transition-opacity duration-700 pointer-events-none ${(showGradient || isListening) ? 'opacity-100' : 'opacity-0'}`} />
+                  </div>
+                  
+                  {/* The actual input container (covers the center, leaving only the 2px border) */}
+                  <div className="relative flex items-center bg-card dark:bg-[#1e1e1f] rounded-[30px] p-2 pl-4 pr-3 shadow-xl dark:shadow-2xl min-h-[64px] z-10">
                   <div className="relative">
                     <button 
                       onClick={() => setIsAttachmentMenuOpen(!isAttachmentMenuOpen)}
@@ -1321,8 +1259,15 @@ const AIHome: React.FC = () => {
                   <input 
                     type="text"
                     value={inputText}
+                    onFocus={triggerGradient}
+                    onClick={triggerGradient}
                     onChange={(e) => setInputText(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                        e.preventDefault();
+                        handleSend();
+                      }
+                    }}
                     placeholder={isListening ? t('ai_microphone') : t('ai_placeholder')}
                     className="flex-1 bg-transparent border-none focus:outline-none focus:ring-0 text-foreground dark:text-white text-lg font-body px-4 placeholder:text-muted-foreground dark:placeholder:text-white/30 h-full py-3"
                   />
@@ -1353,19 +1298,26 @@ const AIHome: React.FC = () => {
                           <Mic className="h-5 w-5" />
                         </button>
                         
-                        <button 
-                          type="button"
-                          onClick={() => setIsVoiceMode(true)}
-                          className="flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 bg-muted/80 dark:bg-white/10 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/20 ml-1 border border-border/50 dark:border-white/5"
-                          title="Enter Live Voice Mode"
-                        >
-                          <AudioLines className="h-4 w-4" />
-                          <span className="font-medium text-sm">Voice</span>
-                        </button>
+                        <div className="relative p-[2px] rounded-full overflow-hidden ml-1 group">
+                          {/* The spinning gradient layer shown only on group-hover */}
+                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200%] aspect-square bg-[conic-gradient(from_0deg,transparent_0_315deg,#4285f4_325deg,#ea4335_340deg,#fbbc05_350deg,#34a853_360deg)] animate-[spin_5s_linear_infinite] transition-opacity duration-300 pointer-events-none opacity-0 group-hover:opacity-100" />
+                          
+                          <button 
+                            type="button"
+                            onClick={() => setIsVoiceMode(true)}
+                            className="relative flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 bg-[#f1f5f9] dark:bg-[#2a2a2b] text-foreground dark:text-white hover:bg-[#e2e8f0] dark:hover:bg-[#353536] border border-border/50 dark:border-white/5 group-hover:border-transparent z-10"
+                            title="Enter Live Voice Mode"
+                          >
+                            <AudioLines className="h-4 w-4" />
+                            <span className="font-medium text-sm">Voice</span>
+                          </button>
+                        </div>
                       </>
                     )}
                   </div>
                 </div>
+                </div>
+              </div>
               </div>
 
               {/* Suggestion Chips (Only show if chat hasn't started to avoid clutter) */}

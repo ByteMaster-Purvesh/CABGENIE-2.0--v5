@@ -1,0 +1,151 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 220 20% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 10%;
+    --primary: 35 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 16% 22%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 10% 46%;
+    --accent: 35 100% 95%;
+    --accent-foreground: 35 100% 30%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 35 100% 50%;
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 35 100% 50%;
+
+    --gold: 35 100% 50%;
+    --gold-light: 35 100% 93%;
+    --gold-dark: 35 100% 35%;
+    --charcoal: 220 16% 22%;
+    --charcoal-light: 220 14% 36%;
+    --cream: 40 33% 97%;
+    --emerald: 152 69% 41%;
+    --ruby: 0 72% 51%;
+  }
+
+  .dark {
+    --background: 220 20% 6%;
+    --foreground: 40 20% 92%;
+    --card: 220 18% 10%;
+    --card-foreground: 40 20% 92%;
+    --popover: 220 18% 10%;
+    --popover-foreground: 40 20% 92%;
+    --primary: 35 100% 50%;
+    --primary-foreground: 220 20% 6%;
+    --secondary: 35 30% 80%;
+    --secondary-foreground: 220 20% 6%;
+    --muted: 220 16% 14%;
+    --muted-foreground: 220 10% 55%;
+    --accent: 35 40% 15%;
+    --accent-foreground: 35 100% 70%;
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 16% 18%;
+    --input: 220 16% 18%;
+    --ring: 35 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body.dark {
+    background-color: #050505;
+    background-image: 
+      radial-gradient(circle at 0% 0%, hsla(35, 100%, 50%, 0.07) 0%, transparent 50%),
+      radial-gradient(circle at 100% 100%, hsla(152, 69%, 41%, 0.07) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, hsla(35, 100%, 50%, 0.03) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+@layer utilities {
+  .text-gradient-gold {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(35 100% 50%), hsl(45 100% 65%), hsl(35 100% 45%));
+  }
+
+  .bg-gradient-luxury {
+    background: linear-gradient(135deg, hsl(220 16% 22%), hsl(220 20% 12%));
+  }
+
+  .bg-gradient-gold {
+    background: linear-gradient(135deg, hsl(35 100% 50%), hsl(45 100% 60%));
+  }
+
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-xl border border-border/50;
+  }
+
+  .shimmer {
+    background: linear-gradient(
+      110deg,
+      transparent 33%,
+      hsla(35, 100%, 50%, 0.08) 50%,
+      transparent 67%
+    );
+    background-size: 300% 100%;
+    animation: shimmer 3s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  /* Custom Zoom Button Styles */
+  .custom-zoom-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .custom-zoom-btn:active {
+    transform: scale(0.95);
+  }
+}
